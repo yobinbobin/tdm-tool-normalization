@@ -1,0 +1,51 @@
+{
+  "source_sys": "CAM_SHOP",
+  "file_name": "demo_endmills.csv",
+  "rules_version": "demo-1",
+  "records": [
+    {
+      "row_number": 2,
+      "source_id": "00017",
+      "raw_name": "  фреза конц. Ø10,0 Z4",
+      "raw_params": {"DC":"10,0 мм","NOF":"4 шт.","RE":"0","END_TYPE":"плоск.","OAL":"75"},
+      "status": "ok",
+      "class_code": "ENDMILL_SOLID",
+      "normalized_name": "Фреза концевая Ø10 Z4",
+      "normalized_params": {"DC":10,"NOF":4,"RE":0,"END_TYPE":"FLAT","OAL":75},
+      "issues": []
+    },
+    {
+      "row_number": 3,
+      "source_id": "00018",
+      "raw_name": "Фреза концевая Ø8 Z2",
+      "raw_params": {"DC":"8","NOF":"2","RE":"0","END_TYPE":"FLAT","OAL":"60"},
+      "status": "ok",
+      "class_code": "ENDMILL_SOLID",
+      "normalized_name": "Фреза концевая Ø8 Z2",
+      "normalized_params": {"DC":8,"NOF":2,"RE":0,"END_TYPE":"FLAT","OAL":60},
+      "issues": []
+    },
+    {
+      "row_number": 4,
+      "source_id": "00019",
+      "raw_name": "фреза конц. Ø6 Z3",
+      "raw_params": {"DC":"6","NOF":"3","RE":"","END_TYPE":"FLAT","OAL":"55"},
+      "status": "warning",
+      "class_code": "ENDMILL_SOLID",
+      "normalized_name": "Фреза концевая Ø6 Z3",
+      "normalized_params": {"DC":6,"NOF":3,"RE":null,"END_TYPE":"FLAT","OAL":55},
+      "issues": [{"field":"RE","code":"MISSING_VALUE","message":"Радиус при вершине отсутствует в выгрузке. Нужно проверить перед строгим сопоставлением."}]
+    },
+    {
+      "row_number": 5,
+      "source_id": "00020",
+      "raw_name": "фреза конц. Z4",
+      "raw_params": {"DC":"десять?","NOF":"4","RE":"0","END_TYPE":"FLAT","OAL":"75"},
+      "status": "error",
+      "class_code": null,
+      "normalized_name": null,
+      "normalized_params": null,
+      "issues": [{"field":"DC","code":"INVALID_NUMBER","message":"Диаметр резания нельзя прочитать как число. Исходная строка сохранена."}]
+    }
+  ]
+}

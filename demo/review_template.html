@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TDM · Проверка нормализации</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.45 system-ui, sans-serif;
+      color: #18191c;
+      background: #f7f7f8;
+      --line: #dedfe4;
+      --muted: #555761;
+      --accent: #244bc5;
+      --selected: #edf2ff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, select, input { font: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    header { background: white; border-bottom: 1px solid var(--line); }
+    .shell { max-width: 1160px; margin: auto; padding-inline: clamp(16px, 4vw, 40px); }
+    .app-header { min-height: 56px; display: flex; align-items: center; gap: 18px; }
+    .brand { font-weight: 780; letter-spacing: -.025em; }
+    .marker { color: var(--muted); font-size: .875rem; border-left: 1px solid var(--line); padding-left: 18px; }
+    main { padding-block: 28px 42px; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(1.7rem, 3.5vw, 2.45rem); letter-spacing: -.045em; line-height: 1.12; }
+    h2 { font-size: 1.13rem; }
+    .subtitle { color: var(--muted); margin: 7px 0 22px; }
+    .layout { display: grid; grid-template-columns: minmax(210px, 255px) minmax(0, 1fr); align-items: start; gap: 16px; }
+    .panel { background: white; border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+    .list-toolbar { display: grid; gap: 10px; padding: 14px; align-items: start; }
+    select { width: 100%; padding: 7px; color: inherit; border: 1px solid var(--line); border-radius: 4px; background: white; font-size: .875rem; }
+    .record-list { list-style: none; padding: 0; margin: 0; }
+    .record { border: 0; border-top: 1px solid var(--line); width: 100%; cursor: pointer; display: grid; gap: 4px; background: white; padding: 10px 14px; text-align: left; }
+    .record:hover, .record[aria-pressed="true"] { background: var(--selected); }
+    .record[aria-pressed="true"] { box-shadow: inset 3px 0 var(--accent); }
+    .record strong { font-size: .9rem; overflow-wrap: anywhere; }
+    .record-meta { font-size: .82rem; color: var(--muted); }
+    .main-head { padding: 16px 18px 12px; }
+    .main-head p { color: var(--muted); margin-top: 5px; font-size: .9rem; overflow-wrap: anywhere; }
+    .toolbar { padding: 0 18px 12px; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; align-items: center; }
+    .toolbar label { display: inline-flex; gap: 7px; align-items: center; }
+    input[type="checkbox"] { accent-color: var(--accent); }
+    .status { background: #efeff1; border-radius: 4px; padding: 3px 7px; font-size: .83rem; font-weight: 650; }
+    .status.warning { background: var(--selected); color: #1c3ca0; }
+    .status.error { background: #303035; color: white; }
+    .table-wrap { overflow: auto; }
+    table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 465px; text-align: left; }
+    th, td { padding: 10px 13px; vertical-align: top; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+    thead th { background: #f0f0f2; font-size: .875rem; }
+    tbody th { font-size: .9rem; }
+    .field-code { color: var(--muted); display: block; font-size: .76rem; font-weight: 500; margin-top: 3px; }
+    td.value { font-size: .92rem; white-space: pre-wrap; }
+    tr.changed td.after { background: var(--selected); color: #1c3ca0; }
+    tr.issue th { box-shadow: inset 3px 0 #383b46; }
+    .change { display: block; margin-top: 5px; font-size: .77rem; font-weight: 650; }
+    .notes { padding: 12px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+    .notes ul { margin-block: 6px 0; padding-left: 20px; }
+    .empty { color: var(--muted); padding: 16px; }
+    @media (max-width: 680px) {
+      .layout { grid-template-columns: 1fr; }
+      .record-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .record { height: 100%; }
+      .record-list li:nth-child(even) { border-left: 1px solid var(--line); }
+    }
+    @media (max-width: 560px) {
+      table { min-width: 0; }
+      th, td { padding: 8px 7px; }
+      .main-head { padding-inline: 12px; }
+      .toolbar, .notes { padding-inline: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="shell app-header"><span class="brand">TDM</span><span class="marker">Демонстрационные данные</span></div></header>
+  <main class="shell">
+    <h1>Проверка нормализации</h1>
+    <p class="subtitle">Сравнение значений из выгрузки и результата обработки.</p>
+    <div class="layout">
+      <section class="panel" aria-labelledby="records-title">
+        <div class="list-toolbar">
+          <h2 id="records-title">Строки выгрузки</h2>
+          <select id="filter" aria-label="Фильтр строк">
+            <option value="all">Все строки</option>
+            <option value="changed">С изменениями</option>
+            <option value="warning">С замечаниями</option>
+            <option value="error">С ошибками</option>
+          </select>
+        </div>
+        <ul class="record-list" id="records"></ul>
+      </section>
+      <section class="panel" id="record-panel" aria-labelledby="record-title">
+        <div class="main-head">
+          <h2 id="record-title"></h2>
+          <p id="provenance"></p>
+        </div>
+        <div class="toolbar">
+          <span class="status" id="status"></span>
+          <label><input id="only-changes" type="checkbox"> Только изменения и замечания</label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <colgroup><col style="width: 31%"><col style="width: 34.5%"><col style="width: 34.5%"></colgroup>
+            <thead><tr><th scope="col">Поле</th><th scope="col">Из выгрузки</th><th scope="col">После обработки</th></tr></thead>
+            <tbody id="comparison"></tbody>
+          </table>
+        </div>
+        <div class="notes" id="issues" hidden></div>
+      </section>
+    </div>
+    <noscript><p class="empty">Включи JavaScript, чтобы переключаться между строками.</p></noscript>
+  </main>
+  <script type="application/json" id="example-data">__DATA__</script>
+  <script>
+    const get = id => document.getElementById(id);
+    const demo = JSON.parse(get('example-data').textContent);
+    const statuses = {ok: 'Обработано', warning: 'Есть замечания', error: 'Ошибка обработки'};
+    const fields = [
+      ['raw_name', 'Наименование'],
+      ['DC', 'Диаметр резания, мм'],
+      ['NOF', 'Число зубьев'],
+      ['RE', 'Радиус при вершине, мм'],
+      ['END_TYPE', 'Тип торца'],
+      ['OAL', 'Общая длина, мм']
+    ];
+    let selected = demo.records[0]?.row_number;
+
+    function display(value) {
+      return value == null || value === '' ? '—' : String(value);
+    }
+
+    function compare(record) {
+      return fields.map(([field, label]) => {
+        const name = field === 'raw_name';
+        const raw = name ? record.raw_name : record.raw_params[field];
+        const normalized = name ? record.normalized_name : record.normalized_params?.[field];
+        const changed = record.status !== 'error' && display(raw) !== display(normalized);
+        return {field, label, raw, normalized, changed, issue: record.issues.some(entry => entry.field === field)};
+      });
+    }
+
+    function matches(record, filter) {
+      if (filter === 'all') return true;
+      if (filter === 'changed') return compare(record).some(field => field.changed);
+      return record.status === filter;
+    }
+
+    function element(tag, value, className) {
+      const node = document.createElement(tag);
+      if (value !== undefined) node.textContent = value;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function renderList(records) {
+      const items = records.map(record => {
+        const button = element('button', undefined, 'record');
+        button.type = 'button';
+        button.dataset.row = record.row_number;
+        button.setAttribute('aria-pressed', String(record.row_number === selected));
+        button.append(element('strong', record.raw_name.trim() || 'Без наименования'),
+          element('span', record.source_id + ' · ' + statuses[record.status], 'record-meta'));
+        const item = element('li');
+        item.append(button);
+        return item;
+      });
+      get('records').replaceChildren(...items);
+      if (!items.length) get('records').append(element('li', 'По выбранному фильтру строк нет.', 'empty'));
+    }
+
+    function renderRecord(record) {
+      const failed = record.status === 'error';
+      const difference = get('only-changes');
+      difference.disabled = failed;
+      get('record-title').textContent = 'Запись ' + record.source_id;
+      get('provenance').textContent = 'CAM · ' + demo.file_name + ' · строка ' + record.row_number;
+      get('status').className = 'status ' + record.status;
+      get('status').textContent = statuses[record.status];
+
+      const rows = compare(record).filter(row => failed || !difference.checked || row.changed || row.issue);
+      const table = get('comparison');
+      table.replaceChildren(...rows.map(row => {
+        const tr = element('tr');
+        tr.classList.toggle('changed', row.changed);
+        tr.classList.toggle('issue', row.issue);
+        const title = element('th', row.label);
+        title.scope = 'row';
+        if (row.field !== 'raw_name') title.append(element('span', row.field, 'field-code'));
+        const after = element('td', display(row.normalized), 'value after');
+        if (row.changed) after.append(element('span', 'Изменено', 'change'));
+        tr.append(title, element('td', display(row.raw), 'value'), after);
+        return tr;
+      }));
+      if (!rows.length) {
+        const tr = element('tr');
+        const cell = element('td', 'Изменений и замечаний нет.', 'empty');
+        cell.colSpan = 3;
+        tr.append(cell);
+        table.append(tr);
+      }
+
+      const notes = get('issues');
+      notes.hidden = record.issues.length === 0;
+      const list = element('ul');
+      for (const issue of record.issues) list.append(element('li', issue.field + ' · ' + issue.message));
+      notes.replaceChildren(element('strong', 'Что проверить'), list);
+    }
+
+    function render() {
+      const records = demo.records.filter(record => matches(record, get('filter').value));
+      const record = records.find(item => item.row_number === selected) || records[0];
+      selected = record?.row_number;
+      renderList(records);
+      get('record-panel').hidden = !record;
+      if (record) renderRecord(record);
+    }
+
+    get('filter').addEventListener('change', render);
+    get('only-changes').addEventListener('change', render);
+    get('records').addEventListener('click', event => {
+      const button = event.target.closest('button[data-row]');
+      if (!button) return;
+      selected = Number(button.dataset.row);
+      render();
+      get('records').querySelector('[data-row="' + selected + '"]')?.focus();
+    });
+    render();
+  </script>
+</body>
+</html>
