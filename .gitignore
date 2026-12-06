@@ -9,3 +9,13 @@ __pycache__/
 *.sqlite-shm
 *.sqlite3-wal
 *.sqlite3-shm
+
+# Private inputs and generated reports
+/data/
+/reports/
+.env.*
+!.env.example
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
