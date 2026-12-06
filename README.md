@@ -23,6 +23,8 @@ python scripts/check_project.py
 
 Откройте `build/TDM_review.html` в браузере.
 
+Для участников без Python: вкладка [Actions](https://github.com/yobinbobin/tdm-tool-normalization/actions) → последний успешный Project checks → Artifacts → TDM-review-demo. Скачайте ZIP, распакуйте и откройте TDM_review.html. Требуется доступ к приватному репозиторию, но не ChatGPT. Это учебный макет, не общая онлайн-база.
+
 - [Правила совместной работы и приглашения участников](CONTRIBUTING.md)
 - [Архитектура, контракт ядра и интерфейса](docs/architecture.md)
 - [Инженерная конфигурация](config/README.md)
