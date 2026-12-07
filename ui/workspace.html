@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TDM / Подготовка справочника</title><link rel="stylesheet" href="/assets/workspace.css"></head>
+<body><aside><a class="brand" href="#overview">TDM<span>Подготовка справочника</span></a>
+<nav aria-label="Разделы"><a href="#overview">Обзор</a><a href="#sources">Исходные файлы</a><a href="#import">Импорт</a><a href="#history">История загрузок</a><a href="#normalize">Нормализация</a><a href="#matching">Совпадения</a><a href="#catalog">Каталог и отчёт</a></nav>
+<p class="foot">Локальный прототип<br>Без подключения к TDM</p></aside>
+<main><header><span>Рабочее пространство / Инструмент</span><span class="tag">Этап проектирования</span></header>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<section id="overview" class="page"><div class="page-head"><div><h1>Обзор справочников</h1><p>Загрузите исходные файлы, проверьте их содержимое и просмотрите историю.</p></div><a class="primary" href="#import">+ Новый импорт</a></div>
+<div class="metrics"><article><small>Принятые загрузки</small><strong id="count-imports">—</strong></article><article><small>Уникальные оригиналы</small><strong id="count-originals">—</strong></article><article><small>Повторные попытки</small><strong id="count-duplicates">—</strong></article></div>
+<article><h2>Порядок работы</h2><ol class="steps"><li>Импорт и проверка файла</li><li>Просмотр исходных данных</li><li>Нормализация и сравнение до / после</li><li>Сопоставление инструментов</li><li>Проверка и подготовка к TDM</li></ol><p>Последние три стадии пока представлены учебным макетом или планом интеграции. Сохранение файла не означает, что записи нормализованы.</p></article>
+<article><h2>Последние загрузки</h2><div id="recent" class="scroll"></div></article></section>
+<section id="sources" class="page" hidden><div class="page-head"><div><h1>Исходные файлы</h1><p>Архив подтверждённых выгрузок. Пока не единая номенклатура.</p></div><a class="primary" href="#import">+ Импорт</a></div>
+<article><label for="filter">Поиск по названию, типу источника и области</label><input id="filter" type="search" placeholder="Например, NX_CAM или цех 1"><div id="source-table" class="scroll"></div></article>
+<article id="source-detail" hidden><h2 id="detail-title"></h2><p id="detail-meta"></p><a id="download" class="secondary">Скачать оригинал</a><div id="detail-preview" class="scroll"></div></article></section>
+<section id="import" class="page" hidden><div class="page-head"><div><h1>Импорт данных</h1><p>Предпросмотр не изменяет базу. Подтвердите сохранение отдельно.</p></div></div>
+<article><form id="upload-form"><div class="form-grid"><div><label for="source">Тип источника</label><select name="source" id="source" required><option value="ERP_1C">1С / ERP</option><option value="NX_CAM">NX CAM</option><option value="CAM_SHOP">Таблицы технологов</option><option value="PLM_XML">PLM</option><option value="VENDOR_CATALOG">Каталог производителя</option></select></div><div><label for="scope">Область источника</label><input name="scope" id="scope" required maxlength="160" placeholder="Например, завод-1 / склад-1"></div></div>
+<p class="hint">Используйте одинаковое имя области для повторных выгрузок одного справочника. Регистр имеет значение. Это временный технический ключ, не подтверждённая модель предприятия.</p>
+<label class="drop" id="drop" for="file"><strong>Выберите или перетащите файл</strong><span>CSV, XLSX, DAT · до 20 МиБ</span><input id="file" name="file" type="file" accept=".csv,.xlsx,.dat" required></label>
+<p id="file-info" class="hint">Файл не выбран</p><button id="preview-button" type="submit" class="primary">Проверить файл</button></form></article>
+<article id="preview-panel" hidden><h2>Результаты предварительной проверки</h2><p id="preview-meta"></p><p id="duplicate-message"></p><div id="preview-table" class="scroll"></div><button id="confirm" class="primary">Сохранить оригинал</button><button id="cancel" class="secondary">Отменить</button></article></section>
+<section id="history" class="page" hidden><h1>История загрузок</h1><p>Подтверждённые операции и повторные попытки. Предпросмотры здесь не сохраняются.</p><article><div id="history-table" class="scroll"></div></article></section>
+<section id="normalize" class="page" hidden><h1>Нормализация</h1><p>Существующий экран сравнения до и после. Четыре учебных примера, не результаты текущего импорта.</p><article><a class="primary" href="/review" target="_blank" rel="noopener">Открыть экран сравнения ↗</a></article></section>
+<section id="matching" class="page" hidden><h1>Сопоставление инструментов</h1><article><h2>Ожидает инженерных правил и ядра</h2><p>Будут подключены кандидаты в дубли, аналоги и соответствия CAM с объяснениями и ручной проверкой. Автоматическое объединение пока недоступно.</p></article></section>
+<section id="catalog" class="page" hidden><h1>Каталог и отчётность</h1><article><h2>Ожидает согласования формата TDM</h2><p>Эталонные карточки, экспорт и метрики качества будут добавлены после согласования формата и правил. Архив файлов уже доступен в исходных данных.</p></article></section>
+</main><script src="/assets/workspace.js" defer></script></body></html>
