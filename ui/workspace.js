@@ -47,19 +47,17 @@ async function refresh(){state=await api("/api/state");render();}
 async function viewImport(id){
   try{const r=await api("/api/imports/"+id);location.hash="sources";$("source-detail").hidden=false;$("detail-title").textContent=r.file_name;$("detail-meta").textContent=(sourceNames[r.source]||r.source)+" · "+r.scope+" · SHA-256: "+r.sha256;$("download").href="/api/imports/"+id+"/original";showSample($("detail-preview"),r.preview);$("source-detail").scrollIntoView({block:"start"});}catch(e){notice(e.message,true);}
 }
-function setBusy(value){busy=value;$("preview-button").disabled=value;$("confirm").disabled=value;$("cancel").disabled=value;}
+function setBusy(value){busy=value;for(const id of ["preview-button","confirm","cancel","file","source","scope"]) $(id).disabled=value;}
 function resetPreview(){staged=null;$("preview-panel").hidden=true;}
 function fileChanged(){resetPreview();const f=$("file").files[0];$("file-info").textContent=f?f.name+" · "+Math.ceil(f.size/1024)+" КиБ":"Файл не выбран";}
 function currentData(){const f=$("file").files[0];if(!f) throw new Error("Выберите файл.");if(f.size>20*1024*1024) throw new Error("Файл превышает 20 МиБ.");return new FormData($("upload-form"));}
 $("file").addEventListener("change",fileChanged);$("source").addEventListener("change",resetPreview);$("scope").addEventListener("input",resetPreview);
 $("drop").addEventListener("dragover",e=>{e.preventDefault();$("drop").classList.add("drag");});
 $("drop").addEventListener("dragleave",()=>$("drop").classList.remove("drag"));
-$("drop").addEventListener("drop",e=>{e.preventDefault();$("drop").classList.remove("drag");if(e.dataTransfer.files.length){$("file").files=e.dataTransfer.files;fileChanged();}});
+$("drop").addEventListener("drop",e=>{e.preventDefault();$("drop").classList.remove("drag");if(!busy&&e.dataTransfer.files.length){$("file").files=e.dataTransfer.files;fileChanged();}});
 $("upload-form").addEventListener("submit",async e=>{
-  e.preventDefault();if(busy)return;clearNotice();resetPreview();setBusy(true);
-  try{const data=currentData();const r=await api("/api/preview",{method:"POST",headers:{"X-TDM-Local":"1"},body:data});
-    // Если поля были изменены во время запроса, нельзя сохранить устаревший предпросмотр.
-    const now=currentData();if(now.get("source")!==data.get("source")||now.get("scope")!==data.get("scope")||now.get("file")!==data.get("file") && (now.get("file").name!==data.get("file").name||now.get("file").size!==data.get("file").size||now.get("file").lastModified!==data.get("file").lastModified)) throw new Error("Параметры изменились. Повторите проверку.");
+  e.preventDefault();if(busy)return;clearNotice();resetPreview();
+  try{const data=currentData();setBusy(true);const r=await api("/api/preview",{method:"POST",headers:{"X-TDM-Local":"1"},body:data});
     staged=data;$("preview-panel").hidden=false;$("preview-meta").textContent=r.file_name+" · "+r.byte_count+" байт · SHA-256: "+r.sha256+(r.details.preview_sheet?" · Лист: "+r.details.preview_sheet:"");
     $("duplicate-message").textContent=r.duplicate_id?"Точный повтор в выбранной области. Новая запись загрузки не будет создана; попытка попадёт в историю.":"Точного совпадения файла в этой области нет. Совпадения отдельных строк ещё не проверяются.";
     showSample($("preview-table"),r);
