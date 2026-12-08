@@ -1,26 +1,635 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TDM / Подготовка справочника</title><link rel="stylesheet" href="/assets/workspace.css"></head>
-<body><aside><a class="brand" href="#overview">TDM<span>Подготовка справочника</span></a>
-<nav aria-label="Разделы"><a href="#overview">Обзор</a><a href="#sources">Исходные файлы</a><a href="#import">Импорт</a><a href="#history">История загрузок</a><a href="#normalize">Нормализация</a><a href="#matching">Совпадения</a><a href="#catalog">Каталог и отчёт</a></nav>
-<p class="foot">Локальный прототип<br>Без подключения к TDM</p></aside>
-<main><header><span>Рабочее пространство / Инструмент</span><span class="tag">Этап проектирования</span></header>
-<div id="notice" role="status" aria-live="polite" hidden></div>
-<section id="overview" class="page"><div class="page-head"><div><h1>Обзор справочников</h1><p>Загрузите исходные файлы, проверьте их содержимое и просмотрите историю.</p></div><a class="primary" href="#import">+ Новый импорт</a></div>
-<div class="metrics"><article><small>Принятые загрузки</small><strong id="count-imports">—</strong></article><article><small>Уникальные оригиналы</small><strong id="count-originals">—</strong></article><article><small>Повторные попытки</small><strong id="count-duplicates">—</strong></article></div>
-<article><h2>Порядок работы</h2><ol class="steps"><li>Импорт и проверка файла</li><li>Просмотр исходных данных</li><li>Нормализация и сравнение до / после</li><li>Сопоставление инструментов</li><li>Проверка и подготовка к TDM</li></ol><p>Последние три стадии пока представлены учебным макетом или планом интеграции. Сохранение файла не означает, что записи нормализованы.</p></article>
-<article><h2>Последние загрузки</h2><div id="recent" class="scroll"></div></article></section>
-<section id="sources" class="page" hidden><div class="page-head"><div><h1>Исходные файлы</h1><p>Архив подтверждённых выгрузок. Пока не единая номенклатура.</p></div><a class="primary" href="#import">+ Импорт</a></div>
-<article><label for="filter">Поиск по названию, типу источника и области</label><input id="filter" type="search" placeholder="Например, NX_CAM или цех 1"><div id="source-table" class="scroll"></div></article>
-<article id="source-detail" hidden><h2 id="detail-title"></h2><p id="detail-meta"></p><a id="download" class="secondary">Скачать оригинал</a><div id="detail-preview" class="scroll"></div></article></section>
-<section id="import" class="page" hidden><div class="page-head"><div><h1>Импорт данных</h1><p>Предпросмотр не изменяет базу. Подтвердите сохранение отдельно.</p></div></div>
-<article><form id="upload-form"><div class="form-grid"><div><label for="source">Тип источника</label><select name="source" id="source" required><option value="ERP_1C">1С / ERP</option><option value="NX_CAM">NX CAM</option><option value="CAM_SHOP">Таблицы технологов</option><option value="PLM_XML">PLM</option><option value="VENDOR_CATALOG">Каталог производителя</option></select></div><div><label for="scope">Область источника</label><input name="scope" id="scope" required maxlength="160" placeholder="Например, завод-1 / склад-1"></div></div>
-<p class="hint">Используйте одинаковое имя области для повторных выгрузок одного справочника. Регистр имеет значение. Это временный технический ключ, не подтверждённая модель предприятия.</p>
-<label class="drop" id="drop" for="file"><strong>Выберите или перетащите файл</strong><span>CSV, XLSX, DAT · до 20 МиБ</span><input id="file" name="file" type="file" accept=".csv,.xlsx,.dat" required></label>
-<p id="file-info" class="hint">Файл не выбран</p><button id="preview-button" type="submit" class="primary">Проверить файл</button></form></article>
-<article id="preview-panel" hidden><h2>Результаты предварительной проверки</h2><p id="preview-meta"></p><p id="duplicate-message"></p><div id="preview-table" class="scroll"></div><button id="confirm" class="primary">Сохранить оригинал</button><button id="cancel" class="secondary">Отменить</button></article></section>
-<section id="history" class="page" hidden><h1>История загрузок</h1><p>Подтверждённые операции и повторные попытки. Предпросмотры здесь не сохраняются.</p><article><div id="history-table" class="scroll"></div></article></section>
-<section id="normalize" class="page" hidden><h1>Нормализация</h1><p>Существующий экран сравнения до и после. Четыре учебных примера, не результаты текущего импорта.</p><article><a class="primary" href="/review" target="_blank" rel="noopener">Открыть экран сравнения ↗</a></article></section>
-<section id="matching" class="page" hidden><h1>Сопоставление инструментов</h1><article><h2>Ожидает инженерных правил и ядра</h2><p>Будут подключены кандидаты в дубли, аналоги и соответствия CAM с объяснениями и ручной проверкой. Автоматическое объединение пока недоступно.</p></article></section>
-<section id="catalog" class="page" hidden><h1>Каталог и отчётность</h1><article><h2>Ожидает согласования формата TDM</h2><p>Эталонные карточки, экспорт и метрики качества будут добавлены после согласования формата и правил. Архив файлов уже доступен в исходных данных.</p></article></section>
-</main><script src="/assets/workspace.js" defer></script></body></html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TDM · подготовка каталога</title>
+<style>
+:root{--bg:#efefef;--paper:#fff;--soft:#f6f6f6;--ink:#202020;--muted:#626262;--line:#d5d5d5;--strong:#bcbcbc;--green:#008c36;--red:#d32626;--green-text:#00722a;--red-text:#b71b1b;--green-bg:#edf9ef;--red-bg:#fff0f0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Segoe UI',Arial,sans-serif}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.48;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,tr:focus-visible{outline:2px solid #222;outline-offset:3px}a{color:inherit}header{background:#fff;border-bottom:1px solid var(--strong);position:sticky;top:0;z-index:5}.mast{display:flex;align-items:center;gap:14px;max-width:1600px;margin:auto;padding:14px 28px 8px}.brand{font-size:25px;font-weight:750;letter-spacing:-.7px}.brandnote{font-size:13px;color:var(--muted);border-left:1px solid var(--line);padding-left:14px}.mode{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}nav{display:flex;max-width:1600px;margin:auto;padding:0 28px;gap:20px;overflow:auto;scrollbar-width:thin}nav button{white-space:nowrap;border:0;border-bottom:2px solid transparent;background:none;padding:12px 0 11px;color:#555}nav button.active{border-bottom-color:#202020;color:#202020;font-weight:650}main{max-width:1600px;margin:auto;padding:25px 28px 52px}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:20px}.heading h1{font-size:26px;line-height:1.25;font-weight:650;letter-spacing:-.55px;margin:0 0 6px}.heading p{margin:0;max-width:76ch;color:var(--muted)}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--strong);background:#fff;padding:8px 13px;border-radius:2px;min-height:36px;text-decoration:none;white-space:nowrap}.btn:hover:not(:disabled){background:#e8e8e8}.btn.primary{background:#252525;border-color:#252525;color:white}.btn.primary:hover:not(:disabled){background:#424242}.btn.confirm{color:white;background:#008532;border-color:#008532}.btn.confirm:hover:not(:disabled){background:#006b28}.btn.confirm:disabled{background:#e5e5e5;border-color:#bcbcbc;color:#555;opacity:1}.btn.reject{color:var(--red-text);border-color:#d32626}.btn.reject:hover:not(:disabled){background:var(--red-bg)}.btn.small{font-size:12px;padding:5px 9px;min-height:29px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:18px;align-items:start}.layout.wide-side{grid-template-columns:minmax(0,1fr) 360px}.stack{display:grid;gap:16px;min-width:0}.panel{background:#fff;border:1px solid var(--line);min-width:0}.panelhead{padding:12px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.panelhead h2{margin:0;font-size:15px;font-weight:650}.body{padding:15px}.body p:last-child{margin-bottom:0}.subtle{color:var(--muted);font-size:12px}.muted{color:var(--muted)}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--soft)}input:not([type=checkbox]):not([type=radio]),select{border:1px solid var(--strong);border-radius:2px;background:#fff;padding:8px 10px;min-height:35px;min-width:0}input[type=checkbox],input[type=radio]{accent-color:#222}input[type=search]{flex:1;min-width:150px;max-width:340px}.tablewrap{overflow:auto;min-width:0}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #e4e4e4;vertical-align:top}th{background:#f2f2f2;font-weight:600;color:#444;white-space:nowrap}tr:last-child td{border-bottom:0}tr.pick{cursor:pointer}tr.pick:hover{background:#f7f7f7}tr.selected{background:#eaeaea}tr.selected td:first-child{box-shadow:inset 3px 0 #333}td.number,th.number{text-align:right;font-variant-numeric:tabular-nums}td{overflow-wrap:anywhere}.status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px}.status:before{content:'';width:7px;height:7px;background:#898989;display:inline-block;border-radius:50%;flex:none}.status.good{color:var(--green-text)}.status.good:before{background:var(--green)}.status.bad{color:var(--red-text)}.status.bad:before{background:var(--red)}.foot{border-top:1px solid var(--line);padding:9px 13px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.properties{display:grid;grid-template-columns:minmax(100px,.8fr) minmax(0,1fr);margin:0;font-size:13px}.properties dt,.properties dd{margin:0;padding:8px 0;border-bottom:1px solid #ededed;overflow-wrap:anywhere}.properties dt{color:var(--muted);padding-right:10px}.properties dd{font-weight:500}.properties dt:last-of-type,.properties dd:last-of-type{border-bottom:none}.notice{padding:11px 13px;border:1px solid var(--line);background:#f7f7f7;color:#444;font-size:13px}.notice.good{border-left:3px solid var(--green);background:var(--green-bg);color:var(--green-text)}.notice.bad{border-left:3px solid var(--red);background:var(--red-bg);color:var(--red-text)}#toast{position:fixed;bottom:18px;right:20px;z-index:10;max-width:min(440px,calc(100vw - 40px));background:white;border:1px solid #aaa;border-left:4px solid var(--green);padding:12px 16px;box-shadow:0 3px 12px #0001}#toast.bad{border-left-color:var(--red)}[hidden]{display:none!important}.summary{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}.summary>div{padding:13px 15px;border-right:1px solid var(--line)}.summary>div:last-child{border:0}.summary span{font-size:12px;color:var(--muted)}.summary strong{font-size:25px;font-weight:600;display:block;font-variant-numeric:tabular-nums;margin-top:3px}.steps{display:flex;align-items:center;gap:0;overflow:auto;background:#fff;border:1px solid var(--line);margin-bottom:18px}.steps button{border:0;border-right:1px solid var(--line);padding:11px 15px;background:#fff;flex:1;min-width:max-content;text-align:left;font-size:13px}.steps button:last-child{border:0}.steps button:hover{background:#f3f3f3}.steps button.done .stepnum{color:var(--green-text)}.stepnum{margin-right:7px;font-size:12px;color:#777}.steps button.current{box-shadow:inset 0 -2px #252525;font-weight:600}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;gap:6px;align-content:start}.field label{font-size:13px;font-weight:600}.field.full{grid-column:1/-1}.drop{padding:27px 15px;border:1px dashed #aaa;background:#fafafa;text-align:center;display:grid;justify-items:center;gap:8px}.drop.drag{background:#e5e5e5}.drop strong{font-size:15px}.drop input{max-width:100%;background:#fff!important}.divider{border:0;border-top:1px solid var(--line);margin:14px 0}.empty{padding:30px 18px;text-align:center;color:#666}.empty strong{display:block;color:#222;font-size:15px;margin-bottom:8px}.compact th,.compact td{padding:8px 10px}.comparison td.changed{background:var(--green-bg);color:var(--green-text)}.comparison td.conflict{background:var(--red-bg);color:var(--red-text)}.comparison td.unknown{color:var(--red-text)}.comparison td:first-child{color:#555;min-width:110px}.selected-title{font-size:15px;font-weight:600;margin:0 0 9px}.pairlist button{width:100%;display:block;text-align:left;border:0;border-bottom:1px solid #e4e4e4;background:white;padding:13px 14px}.pairlist button:last-child{border-bottom:0}.pairlist button.selected{background:#eaeaea;box-shadow:inset 3px 0 #222}.pairlist button:hover{background:#f1f1f1}.pairtitle{display:flex;justify-content:space-between;gap:10px;font-weight:600;margin-bottom:5px}.pairname{font-size:13px;color:#555;margin:4px 0}.scoreline{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);margin-bottom:13px}.scoreline>div{padding:10px 12px}.scoreline>div+div{border-left:1px solid var(--line)}.scoreline strong{font-size:22px;display:block;font-variant-numeric:tabular-nums}.progress{height:6px;background:#e6e6e6;margin:7px 0 3px}.progress span{display:block;height:100%;background:#333}.progress.green span{background:var(--green)}.progress.red span{background:var(--red)}.gridtwo{display:grid;grid-template-columns:1fr 1fr;gap:16px}.labelrow{display:flex;justify-content:space-between;gap:10px;font-size:13px}.code{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.helptext{max-width:75ch}.smallcaps{font-size:12px;color:#666}.fileinput{max-width:100%}.rulesnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.rulesnav button.active{background:#252525;color:#fff;border-color:#252525}.reportrow{padding:10px 0;border-bottom:1px solid #eee}.reportrow:last-child{border-bottom:0}.topspace{margin-top:12px}.nowrap{white-space:nowrap}.green{color:var(--green-text)}.red{color:var(--red-text)}.bar{width:100%;height:8px;background:#e5e5e5;display:flex}.bar span{height:100%;display:block}.listplain{padding-left:20px;margin:8px 0 0}.listplain li{margin:7px 0}.hint{font-size:12px;color:var(--muted)}.mobile-label{display:none}
+@media(max-width:1050px){.layout,.layout.wide-side{grid-template-columns:minmax(0,1fr) 270px}nav{gap:16px}.mast,nav{padding-left:18px;padding-right:18px}main{padding:20px 18px 40px}.summary{grid-template-columns:repeat(2,1fr)}.summary>div:nth-child(2){border-right:0}.summary>div:nth-child(-n+2){border-bottom:1px solid var(--line)}}@media(max-width:760px){header{position:static}.mast{padding:12px 13px 6px;gap:10px}.brandnote{font-size:11px;padding-left:9px}.mode{display:none}nav{padding:0 13px;gap:15px}main{padding:16px 12px 32px}.layout,.layout.wide-side,.gridtwo{grid-template-columns:1fr}.heading{flex-direction:column;gap:10px}.heading h1{font-size:23px}.formgrid{grid-template-columns:1fr}.summary strong{font-size:21px}.toolbar>*{max-width:100%}.steps button{padding:10px}.tablewrap table{min-width:510px}.tablewrap .comparison{min-width:440px}.properties{grid-template-columns:120px minmax(0,1fr)}.mobile-label{display:block}.panelhead{padding:11px 12px}.body{padding:12px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.home-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0 24px}.choice{border:1px solid var(--strong);background:#fff;text-align:left;padding:22px;display:grid;gap:12px;align-content:start;min-width:0}.choice h2{font-size:19px;margin:0;font-weight:650}.choice p{margin:0;color:var(--muted);max-width:52ch}.choice .btn{justify-self:start;margin-top:8px}.workspace-label{font-size:13px;color:var(--muted);margin:0 0 8px}.guide{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}.guide strong{font-weight:600}.guide p{margin:0;color:var(--muted);font-size:13px}.steps .stepnum{display:inline-block;min-width:16px}.steps button:disabled{opacity:.55;background:#fafafa}.steps button.done .stepnum{font-weight:700;color:var(--green-text)}.decision-effect{border-left:3px solid var(--line);padding:10px 12px;margin:0 0 14px;background:var(--soft)}.decision-effect p{margin:4px 0 0}.wizard-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}.wizard-footer p{margin:0;color:var(--muted)}.mode-switch{margin-left:auto;display:flex;gap:8px;align-items:center}.mode-switch .btn{font-size:12px}.start-summary{max-width:85ch}.stage-quiet{font-size:13px;color:var(--muted);margin:0 0 16px}.pairlist button{width:100%}.decision-feedback{margin-top:12px}.choice .btn{white-space:normal}.demo-note{margin-top:12px}.guide .actions{flex-shrink:0}@media(max-width:760px){.home-choice{grid-template-columns:1fr;gap:10px}.choice{padding:16px}.guide{align-items:flex-start;flex-wrap:wrap}.mode-switch{margin-left:0}.wizard-footer{align-items:flex-start}.heading .actions{max-width:100%}.mast{flex-wrap:wrap}.steps button{min-width:max-content}}
+
+.stepitem{display:block;flex:1;min-width:max-content;border-right:1px solid var(--line);padding:11px 15px;font-size:13px;color:#666}.stepitem:last-child{border:0}.stepitem.current{box-shadow:inset 0 -3px #252525;color:#222;font-weight:650}.stepitem.done .stepnum{color:var(--green-text);font-weight:700}.wizard-mode main{padding-bottom:125px}.wizard-dock{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--strong);z-index:8}.wizard-dock-inner{max-width:1600px;margin:auto;padding:12px 28px;display:grid;grid-template-columns:120px minmax(0,1fr) 230px;gap:14px;align-items:center}.wizard-dock-inner p{margin:0;color:#555;font-size:13px}.wizard-dock .btn{width:100%;min-height:42px;white-space:normal}.wizard-dock .btn.primary{background:#252525;border-color:#252525;color:#fff}.wizard-mode #toast{bottom:88px}.manual-input{width:100%;max-width:100%;min-width:100px!important}.choice .btn.primary{justify-self:stretch}.mode-switch .mode{font-weight:600;color:#444}.review-actions{min-height:40px}.wizard-mode .heading .actions:empty{display:none}@media(max-width:760px){.wizard-mode main{padding-bottom:165px}.wizard-dock-inner{grid-template-columns:95px minmax(0,1fr);padding:9px 12px;gap:6px 12px}.wizard-dock-inner p{grid-row:1;grid-column:1/-1;font-size:12px}.wizard-dock-inner .btn{min-height:38px}.wizard-mode #toast{bottom:108px}.stepitem{padding:9px 10px}.manual-input{min-width:125px!important}}
+
+/* Consistent action rail and keyboard focus */
+button:focus-visible,input:focus-visible,select:focus-visible,tr:focus-visible{outline:2px solid #222;outline-offset:3px}.wizard-dock .btn.primary{background:#252525;color:white;border-color:#252525;min-width:190px}.wizard-dock .btn.primary:disabled{background:#e5e5e5;color:#666;border-color:#ccc}.wizard-dock-inner p{line-height:1.35}.manual-input{width:100%;min-width:120px}.mode-switch{flex-shrink:0}.workspace-label{font-size:13px}.wizard-dock .btn{min-height:42px}@media(max-width:760px){.wizard-dock .btn.primary{min-width:0}.wizard-dock-inner{gap:8px}.mode-switch .mode{display:block;font-size:11px}.mode-switch{flex-wrap:wrap;justify-content:flex-end}.mast{flex-wrap:wrap}.manual-input{min-width:100px}}
+
+/* v5: нейтральная палитра и адаптация рабочего пространства. */
+:root{--green:#008c36;--green-text:#00722a;--green-bg:#edf9ef}
+body{font-size:16px}.btn.confirm{background:#008532;border-color:#008532}.btn.confirm:hover:not(:disabled){background:#006b28}.subtle,.hint,.foot,.status{font-size:14px}th,td{font-size:14px}.workspace-label{padding:12px;border:1px solid var(--line);background:#fff}.toolbar input{flex:1}.cardform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.cardform label{display:grid;gap:7px}.cardform input,.cardform select{width:100%}.cardform .full{grid-column:1/-1}.sectionlinks{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.counts{display:flex;gap:20px;flex-wrap:wrap;padding:16px 0}.counts strong{font-size:24px;display:block}.dangerbox{border:1px solid #d32626;padding:16px;margin-top:16px;background:#fff7f7}.dangerbox label{display:block;margin:12px 0}.dangerbox input{max-width:100%}.origin{font-family:monospace;font-size:13px}.source-list{padding-left:20px}.source-list li{margin:12px 0}.choice{padding:22px}.mini-log{padding-left:20px}.mini-log li{margin-bottom:8px}.method{max-width:100ch}.pipeline{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.pipeline>div{border:1px solid var(--line);background:#fff;padding:16px}.pipeline strong{display:block;margin-bottom:8px}.empty{text-align:left}.pairlist button{font-size:15px}.pairlist .pairname{font-size:14px}.summary{grid-template-columns:repeat(4,minmax(0,1fr))}button{touch-action:manipulation}textarea{font:inherit;width:100%;min-height:80px}
+@media(max-width:850px){.layout,.layout.wide-side{grid-template-columns:1fr}.pipeline{grid-template-columns:1fr}.cardform{grid-template-columns:1fr}.cardform .full{grid-column:auto}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.mast{padding:12px 16px}.brandnote{display:none}main{padding:18px 16px 40px}nav{padding:0 16px;gap:18px}.heading{display:block}.heading .actions{margin-top:14px}.scoreline{grid-template-columns:1fr 1fr}.mode{white-space:normal}.tablewrap{max-width:100%}.btn{white-space:normal}}
+nav button:disabled{opacity:.42}
+</style></head><body>
+<header><div class="mast"><div class="brand">TDM</div><div class="brandnote">Подготовка справочника инструмента</div><div class="mode-switch"><span class="mode">Подготовка каталога</span><button id="home-button" class="btn small" data-action="home">На главную</button></div></div><nav id="nav" aria-label="Разделы"></nav></header>
+<main><div id="screen"></div></main><div id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+'use strict';
+
+/* Integrated workspace. Live import uses existing FastAPI; demo is isolated.
+ * Raw rows are immutable; edits, exclusions and matching decisions are separate.
+ * Real NX/ERP readers and approved engineering rules belong in the backend.
+ */
+const $ = selector => document.querySelector(selector);
+const esc = value => String(value ?? 'Не указано').replace(/[&<>"']/g,
+  char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const fields = [
+  ['class','Класс'], ['diameter','Диаметр, мм'], ['flutes','Число зубьев'],
+  ['length','Общая длина, мм'], ['material','Материал'],
+  ['article','Артикул'], ['brand','Производитель']
+];
+const browseTabs = [
+  ['sources','Исходные данные'], ['history','История'], ['normalize','Нормализация'],
+  ['matching','Совпадения'], ['catalog','Каталог TDM'],
+  ['report','Отчёт']
+];
+const steps = [
+  ['import','Импорт'], ['normalize','Нормализация'], ['fix','Исправление данных'],
+  ['matching','Совпадения'], ['catalog','Каталог TDM'], ['report','Отчёт и экспорт']
+];
+const state = {
+  mode:'home', page:'home', lastStep:'import', files:[], records:[], pairs:[], decisions:{}, decisionOrigins:{}, logs:[], catalog:null,
+  selectedRecord:null, selectedPair:null, selectedMaster:null,
+  draft:null, returnPage:'normalize', deleteStage:0, search:'', scope:'all',
+  normalized:false, busy:false, processed:0, batch:0, error:''
+};
+let toastTimer;
+const getRecord = id => state.records.find(record => record.id === id);
+const alive = () => state.records.filter(record => !record.deleted);
+const editable = () => alive().filter(record => !record.inCatalog);
+const working = () => state.mode==='wizard';
+const now = () => new Date().toLocaleString('ru-RU', {timeZone:'Europe/Moscow'});
+const valueKnown = value => value !== null && value !== undefined && String(value).trim() !== '';
+const canonical = value => valueKnown(value) ? String(value).trim().toLocaleLowerCase('ru').replace(/\s+/g,' ') : null;
+const same = (left,right) => canonical(left) === canonical(right);
+
+function toast(message,error=false) {
+  const element = $('#toast');
+  element.textContent=message; element.className=error?'bad':''; element.hidden=false;
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>element.hidden=true,5000);
+}
+function log(message) { state.logs.push({time:now(),message}); }
+function invalidateCatalog() { state.catalog=null; }
+function requiredFields(record) {
+  if(record.class==='Пластина сменная') return ['class','material','article','brand'];
+  return fields.map(([key])=>key);
+}
+function validateRecord(record) {
+  const missing=requiredFields(record).filter(key=>!valueKnown(record[key]));
+  record.status=missing.length?'warning':'ok';
+  record.issue=missing.length ? 'Не хватает: '+fields.filter(([key])=>missing.includes(key)).map(([,label])=>label).join(', ')+'.' : '';
+}
+function signature(record) {
+  return JSON.stringify(fields.map(([key])=>canonical(record[key])));
+}
+
+/* Candidate generation uses class buckets. Conflicting known dimensions,
+ * teeth or materials cannot become duplicates or proposed analogues.
+ * This is a conservative demo rule, not engineering interchangeability.
+ */
+function compareRecords(left,right) {
+  if(!left.class || !same(left.class,right.class)) return null;
+  const critical=['class','diameter','flutes','length','material'];
+  if(critical.some(key=>valueKnown(left[key])&&valueKnown(right[key])&&!same(left[key],right[key]))) return null;
+  const applicable=requiredFields(left);
+  const comparable=applicable.filter(key=>valueKnown(left[key])&&valueKnown(right[key]));
+  if(!comparable.includes('diameter') && left.class!=='Пластина сменная') return null;
+  if(left.class==='Пластина сменная' && !same(left.article,right.article)) return null;
+  const equal=comparable.filter(key=>same(left[key],right[key]));
+  const score=Math.round(equal.length/comparable.length*100);
+  const coverage=Math.round(comparable.length/applicable.length*100);
+  const identity=['brand','article'].every(key=>valueKnown(left[key])&&valueKnown(right[key])&&same(left[key],right[key]));
+  if(score<60 || comparable.length<3) return null;
+  const type=left.cam||right.cam?'cam':identity?'duplicate':'analog';
+  const id=[left.id,right.id].sort().join('~');
+  return {id,a:left.id,b:right.id,type,score,coverage,
+    auto:type==='duplicate'&&score===100&&coverage===100,
+    fingerprint:signature(left)+'|'+signature(right),
+    label:{duplicate:'Одна и та же номенклатура',analog:'Возможный аналог',cam:'Связь с моделью CAM'}[type]};
+}
+function recomputePairs() {
+  const previous=new Map(state.pairs.map(pair=>[pair.id,pair]));
+  const buckets=new Map();
+  for(const record of alive().filter(record=>!record.held)) {
+    const key=canonical(record.class);
+    if(!buckets.has(key)) buckets.set(key,[]);
+    buckets.get(key).push(record);
+  }
+  const pairs=[];
+  for(const records of buckets.values()) {
+    for(let i=0;i<records.length;i++) for(let j=i+1;j<records.length;j++) {
+      const left=records[i],right=records[j];
+      if(left.inCatalog&&right.inCatalog) continue;
+      if(state.scope==='batch'&&(left.batch!==state.batch||right.batch!==state.batch)) continue;
+      const pair=compareRecords(left,right);
+      if(pair) pairs.push(pair);
+    }
+  }
+  const decisions={},origins={};
+  for(const pair of pairs) {
+    if(previous.get(pair.id)?.fingerprint===pair.fingerprint && state.decisions[pair.id]) {
+      decisions[pair.id]=state.decisions[pair.id];
+      origins[pair.id]=state.decisionOrigins[pair.id];
+    } else if(pair.auto) {decisions[pair.id]='confirm';origins[pair.id]='auto';}
+  }
+  state.pairs=pairs; state.decisions=decisions; state.decisionOrigins=origins;
+  invalidateCatalog();
+}
+function processRecords() {
+  // One initial pass prepares all views. Tab navigation does no processing.
+  for(const record of alive()) validateRecord(record);
+  state.normalized=true;
+  recomputePairs(); state.processed=alive().length;
+}
+function availableSteps() { return state.normalized ? steps : steps.slice(0,1); }
+function go(page,mode=state.mode) {
+  const allowed=mode==='wizard'?availableSteps():mode==='browse'?browseTabs:[];
+  if(page!=='home'&&!allowed.some(([id])=>id===page)) return;
+  if(state.page==='edit' && isDirty() && !confirm('Есть несохранённые изменения. Выйти без сохранения?')) return;
+  state.mode=page==='home'?'home':mode;
+  if(working()) state.lastStep=page;
+  state.page=page; state.search=''; state.error='';state.draft=null;state.deleteStage=0;
+  render(); window.scrollTo(0,0);
+}
+function pageHeading(title,description,actions='') { return heading(title,description,actions); }
+function recordStatus(record) {
+  return record.deleted?status('Удалена из обработки','bad'):record.inCatalog?status('В каталоге','good'):
+    record.held?status('Отложена'):record.status==='ok'?status('Готова','good'):status('Нужно уточнить','bad');
+}
+function sourceLabel(record) {
+  const file=state.files.find(file=>file.id===record.fileId);
+  return (file?.name||'Файл не найден')+' · строка '+record.row;
+}
+function importPage() {
+  return pageHeading('Импорт учебной выгрузки','Демонстрационные данные не записываются в рабочую базу.')+
+  panel('Учебная выгрузка',`<div class="body"><p>5 строк · CSV</p><div class="actions">${state.normalized?status('Обработка завершена','good'):button(state.busy?'Подготовка…':'Загрузить и обработать','import-demo','primary',state.busy)}${button('Скачать учебный CSV','download-demo')}</div></div>`)+
+  panel('Учебный режим',`<div class="body">${notice('Учебные результаты хранятся только в сеансе браузера. Для реальных файлов вернитесь на главную и выберите обработку выгрузки.')}</div>`);
+}
+function recordButton(record,label='Открыть карточку') {
+  return working()&&!record.deleted?button(label,'edit:'+record.id,'small'):button('Открыть '+record.external,'details:'+record.id,'small');
+}
+function sourcesPage() {
+  const query=state.search.toLocaleLowerCase('ru');
+  const records=state.records.filter(record=>[record.name,record.external,sourceLabel(record)].join(' ').toLocaleLowerCase('ru').includes(query));
+  return pageHeading('Исходные данные','Загруженные файлы и исходные строки.')+
+  (!state.files.length?empty('В этом сеансе пока нет загруженных файлов','Файлы появятся здесь после импорта в режиме обработки.'): 
+  panel('Оригиналы файлов',table(['Файл','Содержимое','Действие'],state.files.map(file=>row([esc(file.name),file.demo?`${file.count} учебных строк`:'Архив',button('Скачать оригинал','original:'+file.id,'small')])))))+
+  (state.records.length?panel('Исходные строки',`<div class="toolbar"><input id="search" type="text" role="searchbox" aria-label="Поиск исходных строк" placeholder="Поиск по наименованию или коду" value="${esc(state.search)}"></div>`+table(['Код источника','Исходное наименование','Происхождение','Результат','Карточка'],records.map(record=>row([esc(record.external),esc(record.name),esc(sourceLabel(record)),recordStatus(record),recordButton(record)]))),'',`${records.length} из ${state.records.length} строк`):'');
+}
+function normalizePage() {
+  const fixing=state.page==='fix';
+  const query=state.search.toLocaleLowerCase('ru');
+  const queue=alive().filter(record=>record.status!=='ok'||record.held||record.reason);
+  const records=(fixing?queue:alive()).filter(record=>[record.normal,record.external].join(' ').toLocaleLowerCase('ru').includes(query));
+  return pageHeading(fixing?'Исправление данных':'Нормализация',fixing?'Карточки с пропусками, отложенные и исправленные записи.':'Исходные наименования и подготовленные карточки.')+
+  panel(fixing?'Очередь проверки':'Подготовленные карточки',`<div class="toolbar"><input id="search" type="text" role="searchbox" aria-label="Поиск карточек" placeholder="Поиск карточки" value="${esc(state.search)}"></div>`+
+  table(['Код','Было в источнике','Подготовленное наименование','Состояние','Действие'],records.map(record=>row([esc(record.external),esc(record.name),esc(record.normal),recordStatus(record),recordButton(record,'Редактировать')]))),'',`Показано: ${records.length} · Требуют уточнения: ${editable().filter(record=>record.status!=='ok'&&!record.held).length}`)+
+  (state.records.some(record=>record.deleted)?panel('Удалённые из обработки',table(['Код','Исходное наименование','Действие'],state.records.filter(record=>record.deleted).map(record=>row([esc(record.external),esc(record.name),working()?button('Восстановить','restore:'+record.id,'small'):recordButton(record)])))):'');
+}
+function draftFrom(record) {
+  return Object.fromEntries([['normal',record.normal??''],...fields.map(([key])=>[key,record[key]??'']),['reason',record.reason??'']]);
+}
+function isDirty() {
+  const record=getRecord(state.selectedRecord);
+  if(!record||!state.draft) return false;
+  const original=draftFrom(record);
+  return Object.keys(original).some(key=>String(original[key])!==String(state.draft[key]));
+}
+function editorPage() {
+  const record=getRecord(state.selectedRecord);
+  if(!record||record.deleted) return empty('Карточка недоступна', '',button('К нормализации','go:normalize'));
+  if(!state.draft) state.draft=draftFrom(record);
+  return pageHeading('Карточка '+record.external,'',button('Вернуться в раздел','go:'+state.returnPage))+
+  `<div class="layout wide-side"><div class="stack">${panel('Редактирование',`<div class="body">${recordStatus(record)}<p>${esc(record.issue||'Карточка без пропусков.')}</p><div class="cardform">${[['normal','Наименование'],...fields].map(([key,label])=>`<label class="${key==='normal'?'full':''}">${esc(label)}<input data-field="${key}" value="${esc(state.draft[key])}" ${['diameter','length','flutes'].includes(key)?'inputmode="decimal"':''}></label>`).join('')}<label class="full">Основание правки<input data-field="reason" value="${esc(state.draft.reason)}" placeholder="Например: паспорт инструмента, строка 12"></label></div>${state.error?notice(state.error,'bad'):''}<div class="actions topspace">${button('Сохранить карточку','save','primary')}${button(record.held?'Вернуть в работу':'Отложить карточку','hold')}${button('Отменить изменения','cancel-edit')}${button('Перейти к следующей карточке','next-record')}</div><hr class="divider">${button('Удалить из обработки','delete-start','reject')}${deletePrompt(record)}</div>`)}
+  </div><aside class="stack">${panel('Неизменённый исходник',`<div class="body"><p class="selected-title">${esc(record.name)}</p>${props([['Файл и строка',esc(sourceLabel(record))],['Код источника',esc(record.external)],...fields.map(([key,label])=>[label,esc(record.raw[key])])])}</div>`)}</aside></div>`;
+}
+function deletePrompt(record) {
+  if(!state.deleteStage) return '';
+  if(state.deleteStage===1) return `<div class="dangerbox"><strong>Удалить карточку ${esc(record.external)} из обработки?</strong><p>Она исчезнет из нормализации, совпадений и результата. Исходная строка и оригинальный файл останутся в архиве. Действие можно отменить восстановлением.</p>${button('Продолжить удаление','delete-continue','reject')}${button('Оставить карточку','delete-cancel')}</div>`;
+  return `<div class="dangerbox"><strong>Повторное подтверждение</strong><label for="delete-code">Для удаления введи код: ${esc(record.external)}</label><input id="delete-code" autocomplete="off"><div class="actions topspace">${button('Подтвердить удаление','delete-confirm','reject')}${button('Отмена','delete-cancel')}</div></div>`;
+}
+function pairDecision(pair) {
+  return state.decisions[pair.id]==='confirm'?(state.decisionOrigins[pair.id]==='auto'?'Подтверждено автоматически':'Подтверждено вручную'):
+    state.decisions[pair.id]==='reject'?'Отклонено':state.decisions[pair.id]==='defer'?'Отложено':'Ожидает решения';
+}
+function canMergePair(pair) {
+  const ids=new Set([pair.a,pair.b]);
+  let grew=true;
+  while(grew) {
+    grew=false;
+    for(const existing of state.pairs) {
+      if(existing.type!=='duplicate'||state.decisions[existing.id]!=='confirm')continue;
+      if(ids.has(existing.a)||ids.has(existing.b)) {
+        for(const id of [existing.a,existing.b]) if(!ids.has(id)){ids.add(id);grew=true;}
+      }
+    }
+    const masterKeys=new Set([...ids].map(id=>getRecord(id).masterKey).filter(Boolean));
+    for(const record of alive())if(record.masterKey&&masterKeys.has(record.masterKey)&&!ids.has(record.id)){ids.add(record.id);grew=true;}
+  }
+  return fields.every(([key])=>new Set([...ids].map(getRecord).filter(record=>valueKnown(record[key])).map(record=>canonical(record[key]))).size<=1);
+}
+function matchingPage() {
+  const open=state.pairs.filter(pair=>state.decisions[pair.id]!=='confirm');
+  const confirmed=state.pairs.filter(pair=>state.decisions[pair.id]==='confirm');
+  const pair=open.find(pair=>pair.id===state.selectedPair)||open[0];
+  if(pair) state.selectedPair=pair.id;
+  const left=pair&&getRecord(pair.a),right=pair&&getRecord(pair.b);
+  const scopeOptions=[['all','Выгрузки в работе и каталог'],['batch','Последняя выгрузка']];
+  const scopeLabel=scopeOptions.find(([value])=>value===state.scope)[1];
+  const scope=working()
+    ? `<label for="match-scope">Область поиска</label> <select id="match-scope">${scopeOptions.map(([value,label])=>`<option value="${value}" ${state.scope===value?'selected':''}>${label}</option>`).join('')}</select>`
+    : `<p>Область поиска · ${scopeLabel}</p>`;
+  const compare=pair
+    ? `<div class="body"><strong>${esc(pair.label)}</strong><p>${esc(pairDecision(pair))}</p><div class="scoreline"><div><span>Сходство</span><strong>${pair.score}%</strong></div><div><span>Полнота</span><strong>${pair.coverage}%</strong></div></div></div>`+
+      table(['Характеристика',left.external,right.external],fields.map(([key,label])=>row([esc(label),esc(left[key]),esc(right[key])])) )+
+      `<div class="body"><div class="actions">${recordButton(left,'Редактировать '+left.external)}${recordButton(right,'Редактировать '+right.external)}</div>${working()?pairControls(pair,open.length):''}</div>`
+    : empty('Все найденные пары рассмотрены');
+  return pageHeading('Совпадения','')+
+    `<div class="toolbar">${scope}</div>`+
+    (open.length?`<div class="layout wide-side topspace">${panel('Ручная проверка',compare)}${panel('Пары',`<div class="pairlist">${open.map(item=>`<button data-action="pair:${esc(item.id)}" class="${pair?.id===item.id?'selected':''}">${esc(getRecord(item.a).external)} / ${esc(getRecord(item.b).external)}<br>${esc(pairDecision(item))}</button>`).join('')}</div>`)}</div>`:'')+
+    `<div class="topspace">${panel('Уже подтверждённые совпадения',confirmed.length?table(['Позиции','Сходство / полнота','Результат','Подтверждение','Карточки'],confirmed.map(item=>row([
+      esc(getRecord(item.a).external)+' / '+esc(getRecord(item.b).external),
+      `${item.score}% / ${item.coverage}%`,
+      item.type==='duplicate'?'Объединение в одну карточку':'Связь между карточками',
+      esc(pairDecision(item)),
+      recordButton(getRecord(item.a),'Редактировать '+getRecord(item.a).external)+' '+
+      recordButton(getRecord(item.b),'Редактировать '+getRecord(item.b).external)+
+      (working()?' '+button('Отменить подтверждение','decision:reject:'+item.id,'small'):'')
+    ]))):empty('Подтверждённых совпадений пока нет'))}</div>`;
+}
+function pairControls(pair,count) {
+  const duplicate=pair.type==='duplicate';
+  return `<p>${duplicate?'Подтверждение объединит позиции в одну карточку.':'Подтверждение сохранит связь между отдельными позициями.'}</p>
+    <div class="actions">${button(duplicate?'Подтвердить дубль':'Подтвердить связь','decision:confirm:'+pair.id,'primary')}${button('Отклонить','decision:reject:'+pair.id)}${button('Отложить','decision:defer:'+pair.id)}${count>1?button('Следующая пара','next-pair'):''}</div>`;
+}
+
+/* Union-find guarantees that A=B and B=C create one group, not two masters.
+ * A group can contain several immutable source rows, never inventory quantity.
+ */
+function catalogGroups() {
+  const records=alive().filter(record=>!record.held);
+  const parents=new Map(records.map(record=>[record.id,record.id]));
+  const find=id=>{while(parents.get(id)!==id) id=parents.get(id);return id;};
+  const union=(a,b)=>{
+    if(!parents.has(a)||!parents.has(b)) return;
+    const rootA=find(a),rootB=find(b);
+    const members=records.filter(record=>[rootA,rootB].includes(find(record.id)));
+    // Missing values must not bridge incompatible records transitively.
+    if(fields.some(([key])=>new Set(members.filter(record=>valueKnown(record[key])).map(record=>canonical(record[key]))).size>1)) return;
+    parents.set(rootB,rootA);
+  };
+  const masters=new Map();
+  for(const record of records) if(record.masterKey) {
+    if(masters.has(record.masterKey)) union(record.id,masters.get(record.masterKey));
+    else masters.set(record.masterKey,record.id);
+  }
+  for(const pair of state.pairs) if(pair.type==='duplicate'&&state.decisions[pair.id]==='confirm') union(pair.a,pair.b);
+  const groups=new Map();
+  for(const record of records) {
+    const root=find(record.id);
+    if(!groups.has(root)) groups.set(root,[]);
+    groups.get(root).push(record);
+  }
+  const blocked=new Set(state.pairs.filter(pair=>pair.type==='duplicate'&&(!state.decisions[pair.id]||state.decisions[pair.id]==='defer')).flatMap(pair=>[find(pair.a),find(pair.b)]));
+  return [...groups.values()].filter(group=>!blocked.has(find(group[0].id))&&group.every(record=>record.status==='ok'&&!record.cam))
+    .map(group=>({id:'TDM-'+group.map(record=>record.id).sort()[0],ids:group.map(record=>record.id),r:group[0]}));
+}
+function catalogPage() {
+  if(!working()&&!state.catalog) return pageHeading('Каталог TDM','')+empty('Утверждённый каталог пока недоступен','Каталог появляется после утверждения в режиме обработки.');
+  const items=state.catalog||catalogGroups();
+  const selected=items.find(item=>item.id===state.selectedMaster)||items[0];
+  if(selected) state.selectedMaster=selected.id;
+  const omitted=alive().filter(record=>!items.some(item=>item.ids.includes(record.id)));
+  return pageHeading('Каталог TDM',state.catalog?'Утверждённый каталог':'Предварительный каталог',
+    working()&&!state.catalog?button('Утвердить каталог','approve-catalog','primary',!items.length):'')+
+    `<div class="layout wide-side topspace"><div class="stack">${panel('Единые карточки',table(['Код TDM','Наименование','Исходных строк','Открыть'],items.map(item=>row([esc(item.id),esc(item.r.normal),esc(item.ids.length),button('Показать источники','master:'+item.id,'small')]))),'',`Исходных строк: ${state.records.length} · Карточек в результате: ${items.length}`)}${working()&&omitted.length?panel('Не вошли в результат',table(['Код','Наименование','Причина'],omitted.map(record=>row([esc(record.external),esc(record.name),esc(record.held?'Отложена':record.issue||'Не решён дубль или только модель CAM')])))):''}</div><aside>${panel('Откуда взялась карточка',selected?`<div class="body"><h2>${esc(selected.r.normal)}</h2>${props(fields.map(([key,label])=>[label,esc(selected.r[key])]))}<hr class="divider"><strong>${selected.ids.length} исходных строк → 1 карточка</strong><ul class="source-list">${selected.ids.map(id=>{const record=getRecord(id);return `<li><strong>${esc(record.external)}</strong>: ${esc(record.name)}<br><span class="hint">${esc(sourceLabel(record))}</span><br>${recordButton(record)}</li>`;}).join('')}</ul><hr class="divider"><strong>Подтверждённые связи</strong>${state.pairs.filter(pair=>pair.type!=='duplicate'&&state.decisions[pair.id]==='confirm'&&(selected.ids.includes(pair.a)||selected.ids.includes(pair.b))).map(pair=>`<p>${esc(pair.label)}: ${esc(getRecord(selected.ids.includes(pair.a)?pair.b:pair.a).external)}</p>`).join('')||'<p class="hint">Связей нет.</p>'}</div>`:empty('Готовых карточек пока нет'))}</aside></div>`;
+}
+function reportRows() {
+  const items=state.catalog||catalogGroups();
+  const duplicates=items.reduce((count,item)=>count+item.ids.length-1,0);
+  return [['Загружено исходных строк',state.records.length],['Удалено из обработки',state.records.filter(record=>record.deleted).length],['Отложено',alive().filter(record=>record.held).length],['Требуют уточнения',editable().filter(record=>record.status!=='ok'&&!record.held).length],['Объединено повторных строк в результате',duplicates],['Ожидают решения по совпадениям',state.pairs.filter(pair=>!state.decisions[pair.id]||state.decisions[pair.id]==='defer').length],['Единых карточек в результате',items.length],['Статус каталога',state.catalog?'Утверждён':'Предварительный']];
+}
+function reportPage() {
+  const data=reportRows();
+  return pageHeading('Отчёт','Результаты текущего сеанса.')+
+    panel('Итог обработки',table(['Показатель','Значение'],data.map(([label,value])=>row([esc(label),esc(value)]))))+
+    panel('Экспорт',`<div class="body"><div class="actions">${button('Скачать каталог CSV','export-catalog','primary',!state.catalog)}${button('Скачать отчёт CSV','export-report')}</div></div>`)+
+    panel('История решений',`<div class="body"><ul class="mini-log">${state.logs.map(item=>`<li><span class="hint">${esc(item.time)}</span><br>${esc(item.message)}</li>`).join('')||'<li>Операций пока нет.</li>'}</ul></div>`);
+}
+function historyPage() {
+  return pageHeading('История','Операции текущего сеанса.')+
+    panel('Журнал',table(['Дата и время','Действие'],state.logs.map(item=>row([esc(item.time),esc(item.message)]))));
+}
+function detailsPage() {
+  const record=getRecord(state.selectedRecord);
+  const original=state.returnPage==='sources'||state.returnPage==='catalog'||record.deleted;
+  const data=original?record.raw:record;
+  return pageHeading('Карточка '+record.external,original?record.name:record.normal||record.name,button('Назад','go:'+state.returnPage))+
+    panel(original?'Исходные значения':'Характеристики',`<div class="body">${recordStatus(record)}${props([
+      ['Файл и строка',esc(sourceLabel(record))],
+      ...fields.map(([key,label])=>[label,esc(data[key])])
+    ])}</div>`);
+}
+function wizardFooter(page) {
+  if(!working()||state.page==='edit') return '';
+  const index=steps.findIndex(([id])=>id===page);
+  const previous=steps[index-1],next=steps[index+1];
+  return liveDock(previous?button('Назад','go:'+previous[0]):'',next?button('Далее · '+next[1],'go:'+next[0],'primary',!state.normalized):button('Просмотреть учебный каталог','browse:catalog','primary'),'Учебный пример · данные не записываются в рабочую базу.');
+}
+function render() {
+  if(liveMode()){renderLive();return;}
+  document.body.classList.toggle("wizard-mode",working());
+  $("#home-button").disabled=false;
+  const page=['edit','details'].includes(state.page)?state.returnPage:state.page;
+  const nav=$('#nav');
+  nav.hidden=state.mode==='home';
+  nav.setAttribute('aria-label',working()?'Этапы обработки':'Разделы базы');
+  const links=working()?steps:state.mode==='browse'?browseTabs:[];
+  nav.innerHTML=links.map(([id,label])=>`<button data-action="go:${id}" class="${page===id?'active':''}" ${page===id?'aria-current="page"':''} ${working()&&!state.normalized&&id!=='import'?'disabled':''}>${label}</button>`).join('');
+  $('.mode').textContent=working()?'Учебный пример · обработка':state.mode==='browse'?'Учебный пример · просмотр':'Подготовка каталога';
+  $('#home-button').hidden=state.mode==='home';
+  const views={home:liveHome,import:importPage,sources:sourcesPage,history:historyPage,normalize:normalizePage,fix:normalizePage,details:detailsPage,edit:editorPage,matching:matchingPage,catalog:catalogPage,report:reportPage};
+  $('#screen').innerHTML=views[state.page]()+wizardFooter(page);
+  bind();
+}
+function bind() {
+  document.querySelectorAll('[data-field]').forEach(element=>element.addEventListener('input',()=>{state.draft[element.dataset.field]=element.value;}));
+  const query=$('#search');
+  if(query) query.oninput=()=>{
+    const cursor=query.selectionStart;
+    state.search=query.value;
+    render();
+    $('#search').focus();
+    $('#search').setSelectionRange(cursor,cursor);
+  };
+  const scope=$('#match-scope');
+  if(scope&&working()) scope.onchange=()=>{state.scope=scope.value;recomputePairs();log('Область поиска изменена. Сопоставление пересчитано.');render();};
+
+}
+function detachApproval(record) {
+  // Changing one source also removes approval from its old merged group.
+  const group=catalogGroups().find(group=>group.ids.includes(record.id));
+  const ids=group?.ids||[record.id];
+  ids.forEach(id=>{getRecord(id).inCatalog=false;getRecord(id).masterKey=null;});
+}
+function openEditor(id) {
+  if(state.page==='edit'&&isDirty()&&!confirm('Выйти из карточки без сохранения изменений?')) return;
+  if(!working()||!getRecord(id)||getRecord(id).deleted) return;
+  if(state.page!=='edit') state.returnPage=state.page;
+  state.selectedRecord=id; state.draft=null;state.error='';state.deleteStage=0;state.page='edit';render();
+}
+function saveRecord() {
+  const record=getRecord(state.selectedRecord),draft=state.draft;
+  if(!record||!draft) return false;
+  if(!isDirty()) {toast('Изменений нет.');return true;}
+  const values={};
+  for(const [key,label] of [['normal','Наименование'],...fields]) {
+    let value=String(draft[key]??'').trim();
+    if(['diameter','length','flutes'].includes(key)&&value) {
+      value=Number(value.replace(',','.'));
+      if(!Number.isFinite(value)||value<=0||(key==='flutes'&&!Number.isInteger(value))) {
+        state.error=label+': требуется положительное '+(key==='flutes'?'целое число.':'число.');render();return false;
+      }
+    }
+    values[key]=value===''?null:value;
+  }
+  if(!values.normal||!values.class) {state.error='Заполни наименование и класс.';render();return false;}
+  if(!String(draft.reason).trim()) {state.error='Укажи основание правки, чтобы сохранить историю решения.';render();return false;}
+  detachApproval(record);Object.assign(record,values);record.reason=draft.reason.trim();record.held=false;
+  validateRecord(record);recomputePairs();state.draft=draftFrom(record);state.error='';
+  log('Карточка '+record.external+' исправлена. Основание: '+record.reason+'. Затронутые совпадения пересчитаны.');
+  render();toast('Карточка сохранена. Совпадения обновлены.');return true;
+}
+function nextRecord() {
+  if(isDirty()&&!confirm('Перейти к следующей карточке без сохранения изменений?')) return;
+  const records=alive();
+  const index=records.findIndex(record=>record.id===state.selectedRecord);
+  const ordered=[...records.slice(index+1),...records.slice(0,index)];
+  const next=state.returnPage==='fix'
+    ? ordered.find(record=>record.status!=='ok'&&!record.held) || ordered.find(record=>record.status!=='ok'||record.held||record.reason)
+    : ordered[0];
+  if(!next) {toast('Других карточек нет.');return;}
+  state.selectedRecord=next.id;state.draft=null;state.error='';state.deleteStage=0;render();
+}
+function demoRows() {
+  return samples;
+}
+async function hash(bytes) {
+  if(!globalThis.crypto?.subtle) return sha256Fallback(bytes);
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  return [...new Uint8Array(digest)].map(number=>number.toString(16).padStart(2,'0')).join('');
+}
+function csv(rows) {
+  return rows.map(row=>row.map(value=>{let text=String(value??'');if(/^[=+@-]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}).join(';')).join('\r\n');
+}
+function demoCSV() {
+  return '\ufeff'+csv([['Код','Номенклатура',...fields.map(([,label])=>label)],...demoRows().map(record=>[record.external,record.name,...fields.map(([key])=>record.raw[key]??'')])]);
+}
+async function importDemo() {
+  if(state.busy) return;
+  state.busy=true;render();
+  try {
+    const bytes=new TextEncoder().encode(demoCSV()),digest=await hash(bytes);
+    if(state.files.some(file=>file.hash===digest)) {toast('Эта выгрузка уже загружена: 5 строк. Повторные строки не созданы.');go('normalize');return;}
+    state.batch++;
+    const file={id:'F'+(state.files.length+1),name:'Номенклатура_учебная_5_строк.csv',bytes,hash:digest,demo:true,count:5};
+    state.files.push(file);
+    demoRows().forEach((sample,index)=>state.records.push({...structuredClone(sample),id:'R'+state.batch+'_'+sample.id,fileId:file.id,row:index+2,batch:state.batch,inCatalog:false,held:false,deleted:false}));
+    processRecords();
+    log('Загружено 5 учебных строк. Нормализация, замечания и совпадения подготовлены одним запуском. Полный точный дубль подтверждён автоматически.');
+    go('normalize');toast('Обработано 5 строк.');
+  } finally {state.busy=false;render();}
+}
+function download(name,data,type='application/octet-stream') {
+  const url=URL.createObjectURL(new Blob([data],{type})),link=document.createElement('a');
+  link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function exportCatalog() {
+  if(!state.catalog) return;
+  const rows=[['Код TDM','Наименование',...fields.map(([,label])=>label),'Исходные коды','Файлы и строки','Связи'],...state.catalog.map(item=>[item.id,item.r.normal,...fields.map(([key])=>item.r[key]),item.ids.map(id=>getRecord(id).external).join(' | '),item.ids.map(id=>sourceLabel(getRecord(id))).join(' | '),state.pairs.filter(pair=>pair.type!=='duplicate'&&state.decisions[pair.id]==='confirm'&&(item.ids.includes(pair.a)||item.ids.includes(pair.b))).map(pair=>pair.label+': '+getRecord(item.ids.includes(pair.a)?pair.b:pair.a).external).join(' | ')])];
+  download('TDM_catalog.csv','\ufeff'+csv(rows),'text/csv;charset=utf-8');
+}
+async function action(text) {
+  if(liveMode()||text.startsWith("live-")){await actionLive(text);return;}
+  const [command,arg,...rest]=text.split(':');
+  if(state.busy) return;
+  const navigation=['home','start','browse','go'];
+  const readActions=['details','pair','master','original','export-catalog','export-report'];
+  if(!working()&&!navigation.includes(command)&&!(state.mode==='browse'&&readActions.includes(command))) return;
+  switch(command) {
+    case 'go': go(arg);break;
+    case 'home': go('home');break;
+    case 'start': go(state.lastStep,'wizard');break;
+    case 'browse': go(arg||'sources','browse');break;
+    case 'details':
+      if(getRecord(arg)) {
+        state.returnPage=state.page;
+        state.selectedRecord=arg;
+        state.page='details';
+        render();
+        window.scrollTo(0,0);
+      }
+      break;
+    case 'import-demo': await importDemo();break;
+    case 'download-demo':download('Номенклатура_учебная_5_строк.csv',demoCSV(),'text/csv;charset=utf-8');break;
+    case 'original': {const file=state.files.find(file=>file.id===arg);if(file)download(file.name,file.bytes);break;}
+    case 'edit':openEditor(arg);break;
+    case 'save':saveRecord();break;
+    case 'cancel-edit':if(!isDirty()||confirm('Отменить несохранённые изменения?')){state.draft=null;state.error='';state.deleteStage=0;render();}break;
+    case 'next-record':nextRecord();break;
+    case 'hold': {
+      if(isDirty()&&!confirm('Несохранённые изменения будут отменены. Продолжить?'))break;
+      const record=getRecord(state.selectedRecord);detachApproval(record);record.held=!record.held;
+      recomputePairs();state.draft=null;log('Карточка '+record.external+(record.held?' отложена.':' возвращена в работу.'));render();break;
+    }
+    case 'delete-start':state.deleteStage=1;render();break;
+    case 'delete-continue':state.deleteStage=2;render();$('#delete-code').focus();break;
+    case 'delete-cancel':state.deleteStage=0;render();break;
+    case 'delete-confirm': {
+      const record=getRecord(state.selectedRecord);
+      if(state.deleteStage!==2||$('#delete-code')?.value.trim()!==record.external){toast('Код не совпадает. Карточка не удалена.',true);break;}
+      detachApproval(record);record.deleted=true;recomputePairs();log('Карточка '+record.external+' удалена из обработки после двух подтверждений. Оригинал сохранён.');
+      state.draft=null;state.deleteStage=0;go(state.returnPage);toast('Карточка удалена из обработки. Её можно восстановить.');break;
+    }
+    case 'restore': {const record=getRecord(arg);if(record){record.deleted=false;record.held=false;record.inCatalog=false;validateRecord(record);recomputePairs();log('Карточка '+record.external+' восстановлена.');render();toast('Карточка восстановлена. Совпадения обновлены.');}break;}
+    case 'pair':state.selectedPair=arg;render();break;
+    case 'next-pair': {
+      const pairs=state.pairs.filter(pair=>state.decisions[pair.id]!=='confirm');
+      const index=pairs.findIndex(pair=>pair.id===state.selectedPair);
+      state.selectedPair=pairs[(index+1)%pairs.length]?.id;render();break;
+    }
+    case 'decision': {
+      const pair=state.pairs.find(pair=>pair.id===rest.join(':'));
+      if(!pair||!['confirm','reject','defer'].includes(arg)) break;
+      // Recheck the live records before accepting, never trust an old score.
+      if(arg==='confirm'&&!compareRecords(getRecord(pair.a),getRecord(pair.b))){toast('Данные изменились. Пара больше не допустима.',true);break;}
+      if(arg==='confirm'&&pair.type==='duplicate'&&!canMergePair(pair)) {toast('Объединение создаёт противоречие между исходными позициями группы. Уточни карточки.',true);break;}
+      detachApproval(getRecord(pair.a));detachApproval(getRecord(pair.b));
+      state.decisions[pair.id]=arg;state.decisionOrigins[pair.id]='manual';invalidateCatalog();log('Пара '+getRecord(pair.a).external+' / '+getRecord(pair.b).external+': '+pairDecision(pair)+'.');render();break;
+    }
+    case 'master':state.selectedMaster=arg;render();break;
+    case 'approve-catalog': {
+      state.catalog=catalogGroups();const included=new Set(state.catalog.flatMap(item=>item.ids));
+      state.records.forEach(record=>record.inCatalog=included.has(record.id));
+      state.records.forEach(record=>{if(!included.has(record.id))record.masterKey=null;});
+      state.catalog.forEach(item=>item.ids.forEach(id=>{getRecord(id).masterKey=item.id;}));
+      log('Утверждено '+state.catalog.length+' единых карточек из '+included.size+' исходных строк.');render();toast('Каталог утверждён. Теперь доступен экспорт.');break;
+    }
+    case 'export-catalog':exportCatalog();break;
+    case 'export-report':download('TDM_report.csv','\ufeff'+csv([['Показатель','Значение'],...reportRows(),[],['Дата МСК','Действие'],...state.logs.map(item=>[item.time,item.message])]),'text/csv;charset=utf-8');break;
+  }
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-action]');
+  if(button&&!button.disabled){event.preventDefault();action(button.dataset.action).catch(error=>toast('Ошибка: '+error.message,true));}
+});
+const samples=[
+{id:'A1',external:'00017',name:'Фреза конц. Ø10,0 Z4 L75 HSS',normal:'Фреза концевая Ø10 Z4',class:'Фреза концевая',diameter:10,flutes:4,length:75,material:'HSS',article:'EM-10475',brand:'Производитель А',raw:{class:'фреза конц.',diameter:'10,0 мм',flutes:'4 шт.',length:'75',material:'HSS',article:'EM-10475',brand:'Производитель А'}},
+{id:'A4',external:'00020',name:'Сверло Ø6',normal:'Сверло Ø6',class:'Сверло спиральное',diameter:6,flutes:null,length:null,material:null,article:null,brand:null,raw:{class:'сверло',diameter:'6'},issue:'Не указаны материал и длина. Требуется уточнение.',status:'warning'},
+{id:'B1',external:'00101',name:'Фреза концевая 10×75 Z4 EM-10475',normal:'Фреза концевая Ø10 Z4',class:'Фреза концевая',diameter:10,flutes:4,length:75,material:'HSS',article:'EM-10475',brand:'Производитель А',raw:{class:'Фреза концевая',diameter:'10',flutes:'Z4',length:'75',material:'HSS',article:'EM-10475',brand:'Производитель А'}},
+{id:'B3',external:'00103',name:'Фреза конц. Ø10 Z2 L75 HSS',normal:'Фреза концевая Ø10 Z2',class:'Фреза концевая',diameter:10,flutes:2,length:75,material:'HSS',article:'EM-10275',brand:'Производитель А',raw:{class:'фреза конц.',diameter:'10',flutes:'2',length:'75',material:'HSS',article:'EM-10275',brand:'Производитель А'}},
+{id:'B4',external:'00104',name:'Фреза конц. D? Z4',normal:null,class:'Фреза концевая',diameter:null,flutes:4,length:null,material:null,article:null,brand:null,raw:{class:'фреза конц.',diameter:'?',flutes:'4'},issue:'Диаметр невозможно прочитать. Исправление необходимо согласовать.',status:'error'}
+].map(r=>({...r,status:r.status||'ok'}));
+
+function status(s,t=''){return `<span class="status ${t}">${esc(s)}</span>`}function button(label,act,kind='',disabled=false){return `<button class="btn ${kind}" data-action="${esc(act)}" ${disabled?'disabled':''}>${esc(label)}</button>`}function heading(title,desc,actions=''){return `<div class="heading"><div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div><div class="actions">${actions}</div></div>`}function panel(title,body,action='',footer=''){return `<section class="panel"><div class="panelhead"><h2>${esc(title)}</h2>${action}</div>${body}${footer?`<div class="foot">${footer}</div>`:''}</section>`}function empty(title,desc='',action=''){return `<div class="empty"><strong>${esc(title)}</strong><p>${esc(desc)}</p>${action}</div>`}function table(headers,rows,opts={}){return `<div class="tablewrap"><table class="${opts.cls||''}"><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${headers.length}">${empty('Нет записей','Измените фильтр или выберите другой раздел.')}</td></tr>`}</tbody></table></div>`}function row(cells,id='',sel=false,act=''){return `<tr ${id?`class="pick ${sel?'selected':''}" tabindex="0" data-action="${esc(act+':'+id)}"`:''}>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`}function props(items){return `<dl class="properties">${items.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${b}</dd>`).join('')}</dl>`}function notice(s,type=''){return `<div class="notice ${type}">${esc(s)}</div>`}function progress(v,type=''){return `<div class="progress ${type}"><span style="width:${Math.max(0,Math.min(100,v))}%"></span></div>`}
+function sha256Fallback(bytes){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];const H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);const size=Math.ceil((bytes.length+9)/64)*64,buf=new Uint8Array(size);buf.set(bytes);buf[bytes.length]=128;const view=new DataView(buf.buffer);view.setUint32(size-8,Math.floor(bytes.length*8/4294967296));view.setUint32(size-4,bytes.length*8>>>0);const W=new Uint32Array(64),rot=(v,n)=>(v>>>n)|(v<<(32-n));for(let off=0;off<size;off+=64){for(let i=0;i<16;i++)W[i]=view.getUint32(off+i*4);for(let i=16;i<64;i++){let x=W[i-15],y=W[i-2];W[i]=W[i-16]+(rot(x,7)^rot(x,18)^(x>>>3))+W[i-7]+(rot(y,17)^rot(y,19)^(y>>>10))}let [a,b,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){let t1=(h+(rot(e,6)^rot(e,11)^rot(e,25))+((e&f)^(~e&g))+K[i]+W[i])>>>0,t2=((rot(a,2)^rot(a,13)^rot(a,22))+((a&b)^(a&c)^(b&c)))>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}for(const [i,v] of [a,b,c,d,e,f,g,h].entries())H[i]+=v}return Array.from(H,v=>v.toString(16).padStart(8,'0')).join('')}
+
+/* Server integration: live archive and demo are intentionally isolated. */
+const live = {stage:'choose', source:'', scope:'', file:null, preview:null, result:null, data:null, details:null, error:'', busy:false, tab:'sources', query:''};
+const sourceNames={ERP_1C:'1С / ERP',NX_CAM:'NX CAM',CAM_SHOP:'CAM (цех)',PLM_XML:'PLM',VENDOR_CATALOG:'Каталог производителя'};
+const liveMode=()=>state.mode==='real-import'||state.mode==='real-browse';
+const serverMode=()=>state.mode==='real-import';
+const liveDate=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?String(value):d.toLocaleString('ru-RU');};
+const liveSize=value=>Number(value)>=1048576?(Number(value)/1048576).toFixed(2)+' МиБ':(Number(value)/1024).toFixed(1)+' КиБ';
+const liveDisabled=()=>live.busy?'disabled':'';
+async function api(path,body){
+  const r=await fetch(path,{method:body?'POST':'GET',headers:body?{'X-TDM-Local':'1'}:{},body,cache:'no-store'});
+  let value;try{value=await r.json()}catch{throw new Error('Сервер вернул неожиданный ответ. Проверьте запуск приложения.');}
+  if(!r.ok)throw new Error(typeof value.detail==='string'?value.detail:'Сервер не смог выполнить запрос ('+r.status+').');
+  return value;
+}
+function liveForm(){const form=new FormData();form.append('source',live.source);form.append('scope',live.scope.trim());form.append('file',live.file);return form;}
+function liveReset(){Object.assign(live,{stage:'choose',source:'',scope:'',file:null,preview:null,result:null,details:null,error:'',busy:false});}
+function liveLeave(){if(live.busy)return false;if(serverMode()&&live.file&&live.stage!=='done'&&!confirm('Файл ещё не сохранён. Выйти без сохранения?'))return false;return true;}
+function liveHome(){
+  return pageHeading('Подготовка каталога инструмента','Выбери, что нужно сделать.')+
+  `<div class="home-choice"><section class="choice"><h2>Обработать выгрузку</h2><p>Загрузить исходный файл и проверить его содержимое. Оригинал будет сохранён в базе данных.</p>${button('Начать обработку','live-start','primary')}</section><section class="choice"><h2>Просмотр базы</h2><p>Открыть архив оригиналов и историю загрузок. Только чтение.</p>${button('Открыть базу','live-browse','primary')}</section></div>`+
+  panel('Учебный пример',`<div class="body"><p>Пять учебных строк для проверки интерфейса нормализации, исправления карточек, поиска совпадений и экспорта. Учебные данные не записываются в рабочую базу.</p>${button(state.normalized?'Продолжить учебный пример':'Открыть учебный пример','start')}</div>`)+
+  `<p class="hint topspace">Рабочие файлы хранятся на локальном сервере. Реальные алгоритмы нормализации и сопоставления пока не подключены.</p>`;
+}
+function liveRows(p){
+  const rows=p.rows||[];const count=Math.max(1,...rows.map(r=>r.length));
+  return table(['№',...Array.from({length:count},(_,i)=>'Столбец '+(i+1))],rows.map((r,i)=>row([String(i+1),...Array.from({length:count},(_,j)=>esc(r[j]??''))])));
+}
+function livePreview(p){
+  const meta=[['Файл',esc(p.file_name)],['Источник',esc(sourceNames[p.source]||p.source)],['Область',esc(p.scope)],['Размер',liveSize(p.byte_count)],['SHA-256',`<span class="origin">${esc(p.sha256)}</span>`]];
+  if(p.details?.preview_sheet)meta.push(['Лист предпросмотра',esc(p.details.preview_sheet)],['Листы книги',esc(p.details.sheets.join(', '))]);
+  if(p.details?.encoding)meta.push(['Кодировка',esc(p.details.encoding)]);
+  return panel('Сведения о файле',`<div class="body">${props(meta)}</div>`)+panel('Предпросмотр исходного файла',liveRows(p),'',`Показано ${p.rows.length} строк, максимум 25. Это не число инструментов в файле.`)+panel('Ограничения проверки',`<div class="body"><ul class="listplain">${p.warnings.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
+}
+function liveDock(back,next,description){return `<div class="wizard-dock"><div class="wizard-dock-inner"><div>${back}</div><p>${esc(description)}</p><div>${next}</div></div></div>`;}
+function liveImportPage(){
+  const index=['choose','preview','done'].indexOf(live.stage);
+  const head=pageHeading(['Импорт выгрузки','Проверка файла','Импорт завершён'][index],['Укажите источник, область и выберите файл.','Проверьте содержимое перед сохранением. Оригинал ещё не записан.','Результат сохранён на локальном сервере.'][index]);
+  const bar=`<div class="steps">${['Выбор файла','Предпросмотр','Завершение'].map((s,i)=>`<span class="stepitem ${i===index?'current':i<index?'done':''}"><span class="stepnum">${i<index?'✓':i+1}</span>${s}</span>`).join('')}</div>`;
+  const err=live.error?notice(live.error,'bad'):'';
+  if(live.stage==='choose')return head+bar+err+panel('Исходные данные',`<div class="body formgrid"><div class="field"><label for="live-source">Тип источника</label><select id="live-source" ${liveDisabled()}><option value="">Выберите источник</option>${Object.entries(sourceNames).map(([v,n])=>`<option value="${v}" ${live.source===v?'selected':''}>${esc(n)}</option>`).join('')}</select></div><div class="field"><label for="live-scope">Область источника</label><input id="live-scope" maxlength="160" placeholder="Например, цех 1 или каталог А" value="${esc(live.scope)}" ${liveDisabled()}><span class="hint">Повторы проверяются внутри одного источника и области.</span></div><div class="field full"><label for="live-file">Файл выгрузки</label><input id="live-file" type="file" accept=".csv,.xlsx,.dat" ${liveDisabled()}><p id="live-filename" class="hint">${live.file?'Выбран: '+esc(live.file.name):'CSV, XLSX, DAT · до 20 МиБ. XML пока не поддерживается.'}</p></div></div>`)+liveDock(button('На главную','home','',live.busy),button(live.busy?'Проверка…':'Проверить файл','live-preview','primary',live.busy||!live.source||!live.scope.trim()||!live.file),'Предпросмотр не изменяет базу.');
+  if(live.stage==='preview')return head+bar+err+(live.preview.duplicate_id?notice('Точный повтор файла в этой области. При подтверждении будет записана попытка в историю, новая копия не создастся.','bad'):notice('В данной области точный повтор файла не найден.','good'))+livePreview(live.preview)+liveDock(button('Назад','live-back','',live.busy),button(live.busy?'Сохранение…':'Сохранить оригинал','live-save','primary',live.busy),'Сохраняются исходные байты, а не нормализованные карточки.');
+  const duplicate=live.result.outcome==='duplicate';
+  return head+bar+notice(duplicate?'Повторная попытка зафиксирована. Оригинал уже был в базе.':'Оригинал сохранён. Его можно открыть или скачать из базы.','good')+panel('Результат',`<div class="body">${props([['Файл',esc(live.preview.file_name)],['Источник',esc(sourceNames[live.source])],['Область',esc(live.scope)],['Номер загрузки',esc(live.result.id)],['Результат',duplicate?'Точный повтор':'Принят в архив']])}</div>`)+panel('Следующий этап',`<div class="body"><p>Нормализация реальных записей ещё не подключена. Файл ожидает обработки; карточки и каталог пока не создаются.</p><div class="actions">${button('Загрузить ещё файл','live-new')}</div></div>`)+liveDock('',button('Открыть сохранённый файл','live-finished','primary'),'Переход в режим просмотра базы произойдёт только по этой кнопке.');
+}
+const liveTabs=[['sources','Исходные данные'],['history','История'],['normalize','Нормализация'],['matching','Совпадения'],['catalog','Каталог TDM'],['report','Отчёт']];
+function liveBrowsePage(){
+  if(live.busy)return pageHeading('Просмотр базы','Загрузка данных с сервера…');
+  if(live.error)return pageHeading('Просмотр базы','Не удалось получить данные.')+notice(live.error,'bad')+`<div class="topspace">${button('Повторить запрос','live-refresh','primary')}</div>`;
+  if(live.details){const d=live.details;return pageHeading('Оригинал № '+d.id,d.file_name,button('Назад к списку','live-close'))+livePreview(d.preview)+panel('Оригинальный файл',`<div class="body"><a class="btn primary" href="/api/imports/${d.id}/original">Скачать оригинал</a></div>`);}
+  if(!live.data)return pageHeading('Просмотр базы','Нет ответа сервера.');
+  const d=live.data,c=d.counts;
+  if(live.tab==='sources'){
+    const q=live.query.toLocaleLowerCase('ru');const rows=d.imports.filter(x=>[x.file_name,sourceNames[x.source],x.scope].join(' ').toLocaleLowerCase('ru').includes(q));
+    return pageHeading('Исходные данные','Архив оригинальных выгрузок. Изменение и загрузка файлов здесь недоступны.',button('Обновить','live-refresh'))+panel('Архив файлов',`<div class="summary"><div><span>Загрузок</span><strong>${c.imports}</strong></div><div><span>Уникальных файлов</span><strong>${c.originals}</strong></div><div><span>Повторных попыток</span><strong>${c.duplicates}</strong></div></div><div class="toolbar"><input id="live-search" type="text" placeholder="Поиск по файлу, источнику, области" value="${esc(live.query)}"></div>`+table(['Файл','Источник','Область','Размер','Дата','Действие'],rows.map(x=>row([esc(x.file_name),esc(sourceNames[x.source]||x.source),esc(x.scope),liveSize(x.byte_count),esc(liveDate(x.created_at)),button('Открыть','live-details:'+x.id,'small')]))),'',`Показано ${rows.length} из последних ${d.imports.length} загрузок. Всего ${c.imports}.`);
+  }
+  if(live.tab==='history')return pageHeading('История загрузок','Подтверждённые операции на сервере.',button('Обновить','live-refresh'))+panel('Попытки загрузки',table(['Дата','Файл','Источник','Область','Результат','Оригинал'],d.attempts.map(x=>row([esc(liveDate(x.created_at)),esc(x.file_name),esc(sourceNames[x.source]||x.source),esc(x.scope),x.outcome==='duplicate'?status('Повтор','bad'):status('Принят','good'),button('Открыть','live-details:'+x.import_id,'small')]))),'','Последние 100 попыток.');
+  const name=liveTabs.find(x=>x[0]===live.tab)?.[1]||'Результаты';
+  return pageHeading(name,'Результаты реальной обработки будут доступны после подключения алгоритмов.')+panel('Пока нет результатов',empty('Обработка не подключена','Загруженные оригиналы находятся в разделе «Исходные данные». Учебные результаты не смешиваются с рабочей базой.'));
+}
+function renderLive(){
+  const nav=$('#nav');nav.hidden=serverMode();nav.innerHTML=serverMode()?'':liveTabs.map(([id,label])=>`<button data-action="live-tab:${id}" class="${live.tab===id?'active':''}" ${live.tab===id?'aria-current="page"':''} ${live.busy?'disabled':''}>${label}</button>`).join('');
+  $('.mode').textContent=serverMode()?'Обработка выгрузки · рабочая база':'Просмотр рабочей базы · только чтение';
+  $('#home-button').hidden=false;$('#home-button').disabled=live.busy;
+  document.body.classList.toggle('wizard-mode',serverMode());
+  $('#screen').innerHTML=serverMode()?liveImportPage():liveBrowsePage();
+  const src=$('#live-source'),scope=$('#live-scope'),file=$('#live-file'),query=$('#live-search');
+  const refreshReady=()=>{const btn=$('[data-action="live-preview"]');if(btn)btn.disabled=live.busy||!live.source||!live.scope.trim()||!live.file;};
+  if(src)src.onchange=()=>{live.source=src.value;refreshReady()};
+  if(scope)scope.oninput=()=>{live.scope=scope.value;refreshReady()};
+  if(file)file.onchange=()=>{live.file=file.files[0]||null;$('#live-filename').textContent=live.file?'Выбран: '+live.file.name:'Выберите файл';refreshReady()};
+  if(query)query.oninput=()=>{const cursor=query.selectionStart;live.query=query.value;renderLive();$('#live-search').focus();$('#live-search').setSelectionRange(cursor,cursor)};
+}
+async function liveTask(fn){if(live.busy)return;live.busy=true;live.error='';render();try{await fn()}catch(e){live.error=e.message||String(e)}finally{live.busy=false;render();}}
+async function liveLoad(tab='sources',id=null){
+  state.mode='real-browse';state.page='live';live.tab=tab;live.details=null;live.query='';
+  await liveTask(async()=>{live.data=await api('/api/state');if(id)live.details=await api('/api/imports/'+id);});window.scrollTo(0,0);
+}
+async function actionLive(text){
+  const [cmd,arg]=text.split(':');if(live.busy)return;
+  if(cmd==='live-start'){liveReset();state.mode='real-import';state.page='live';render();return;}
+  if(cmd==='live-browse'){await liveLoad();return;}
+  if(!liveMode())return;
+  if(cmd==='home'){if(!liveLeave())return;liveReset();go('home','home');return;}
+  if(serverMode()){
+    switch(cmd){
+      case 'live-preview':if(live.stage!=='choose'||!live.file||!live.scope.trim()||!live.source)return;await liveTask(async()=>{live.preview=await api('/api/preview',liveForm());live.stage='preview';window.scrollTo(0,0)});break;
+      case 'live-save':if(live.stage!=='preview'||!live.preview)return;await liveTask(async()=>{live.result=await api('/api/imports',liveForm());live.stage='done';window.scrollTo(0,0)});break;
+      case 'live-back':live.stage='choose';live.error='';render();break;
+      case 'live-new':liveReset();render();window.scrollTo(0,0);break;
+      case 'live-finished':if(live.stage==='done')await liveLoad('sources',live.result.id);break;
+    }return;
+  }
+  switch(cmd){
+    case 'live-tab':if(liveTabs.some(t=>t[0]===arg)){live.tab=arg;live.details=null;live.query='';live.error='';render();window.scrollTo(0,0)}break;
+    case 'live-refresh':await liveLoad(live.tab);break;
+    case 'live-details':if(!/^\d+$/.test(arg))return;await liveTask(async()=>{live.details=await api('/api/imports/'+arg)});window.scrollTo(0,0);break;
+    case 'live-close':live.details=null;render();break;
+  }
+}
+
+render();
+</script>
+</body></html>
