@@ -31,7 +31,7 @@ python scripts/check_project.py
 - [Пакет будущего программного ядра](tdm/)
 - [Единая проверка и сборка](scripts/check_project.py)
 
-В репозиторий не добавляются реальные выгрузки заказчика. Папка data/private/ исключена из Git.
+В репозиторий не добавляются реальные выгрузки заказчика целиком. Папка data/ исключена из Git; фрагменты, нужные для учебных примеров, лежат в demo/samples/.
 
 ---
 
@@ -45,18 +45,24 @@ python scripts/check_project.py
 
 ```bash
 python tests/verify_model.py
+python tests/verify_samples.py
 python scripts/build_demo.py
 ```
 
-Первая команда проверяет схему SQLite на учебных данных. Вторая собирает автономный HTML. Открой `build/TDM_review.html` в браузере, выбери строку и сравни исходные значения с обработанными. Фильтр «Только изменения и замечания» убирает одинаковые значения.
+Первая команда проверяет схему SQLite на учебных данных. Вторая — что тестовая выборка согласована со схемой. Третья собирает автономный HTML. Открой `build/TDM_review.html` в браузере, выбери строку и сравни исходные значения с обработанными. Фильтр «Только изменения и замечания» убирает одинаковые значения.
 
 | Путь | Содержимое |
 |---|---|
 | [db/schema.sql](db/schema.sql) | Схема SQLite и представление для экрана сравнения |
+| [docs/source-formats.md](docs/source-formats.md) | Форматы выгрузок 1С и NX CAM, найденные проблемы данных |
+| [docs/record-model.md](docs/record-model.md) | Структура записи, атрибуты, статусы и правила значений |
 | [demo/examples.json](demo/examples.json) | Четыре учебных примера для макета и проверки |
+| [demo/samples/endmills_input.csv](demo/samples/endmills_input.csv) | Тестовая выборка фрез в исходном виде |
+| [demo/samples/endmills_expected.csv](demo/samples/endmills_expected.csv) | Ожидаемый результат по каждой строке выборки |
 | [demo/review_template.html](demo/review_template.html) | Шаблон автономного экрана |
 | [scripts/build_demo.py](scripts/build_demo.py) | Сборка шаблона и примеров в один HTML |
 | [tests/verify_model.py](tests/verify_model.py) | Проверка загрузки, связей, ошибок и истории запусков |
+| [tests/verify_samples.py](tests/verify_samples.py) | Проверка согласованности тестовой выборки |
 
 ## Схема
 

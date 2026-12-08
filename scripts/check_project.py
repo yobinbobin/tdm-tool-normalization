@@ -15,7 +15,7 @@ def main():
     with sqlite3.connect(":memory:") as db:
         if db.execute("SELECT json_valid('{}')").fetchone()[0] != 1:
             raise SystemExit("SQLite должен поддерживать JSON.")
-    for script in ("tests/verify_model.py", "scripts/build_demo.py"):
+    for script in ("tests/verify_model.py", "tests/verify_samples.py", "scripts/build_demo.py"):
         subprocess.run([sys.executable, str(ROOT / script)], cwd=ROOT, check=True)
     html = ROOT / "build" / "TDM_review.html"
     if not html.is_file():
